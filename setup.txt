@@ -1,3 +1,168 @@
+🗄️ PART 1: MySQL (for SQL / PL/SQL)
+✅ Case 1 — If MySQL is ALREADY Installed
+
+🔹 Step-by-step (type one by one in terminal):
+
+# 1️⃣ Start MySQL service
+sudo systemctl start mysql
+
+# 2️⃣ Check if running (optional)
+sudo systemctl status mysql
+
+# 3️⃣ Login to MySQL
+mysql -u root -p
+
+
+💡 When asked for a password —
+if you or your lab system has no password, just press Enter.
+
+You’ll now see:
+
+mysql>
+
+
+👉 This means you are inside MySQL, and you can start typing your queries, e.g.:
+
+CREATE DATABASE bankDB;
+USE bankDB;
+CREATE TABLE Customer (...);
+SELECT * FROM Customer;
+
+
+🔹 When done, exit MySQL:
+
+exit;
+
+❌ Case 2 — If MySQL is NOT Installed
+
+🔹 Step-by-step:
+
+sudo apt update
+sudo apt install mysql-server -y
+
+
+Then start and open it:
+
+sudo systemctl start mysql
+mysql -u root -p
+
+
+✅ Now MySQL is installed and ready.
+Once logged in (mysql>), everything works exactly the same as above.
+
+🍃 PART 2: MongoDB (for MongoDB, MapReduce, Aggregation practicals)
+✅ Case 1 — If MongoDB is ALREADY Installed
+
+🔹 Step-by-step (type in terminal):
+
+# 1️⃣ Start MongoDB service
+sudo systemctl start mongod
+
+# 2️⃣ Check if running (optional)
+sudo systemctl status mongod
+
+# 3️⃣ Open Mongo Shell
+mongosh
+
+
+✅ You’ll now see:
+
+test>
+
+
+👉 This means you’re inside MongoDB shell — now you can type:
+
+use movieDB
+db.createCollection("Movies_Data")
+db.Movies_Data.insertOne({Movie_ID:1, Movie_Name:"Inception", Director:"Nolan"})
+db.Movies_Data.find().pretty()
+
+
+🔹 When done, exit MongoDB:
+
+exit
+
+❌ Case 2 — If MongoDB is NOT Installed
+
+🔹 Step-by-step:
+
+sudo apt update
+sudo apt install -y mongodb
+
+
+Then start MongoDB:
+
+sudo systemctl start mongodb
+
+
+✅ Then open shell:
+
+mongosh
+
+
+Now it’s ready to use.
+
+⚙️ Summary — All in One Table
+Action	If Installed	If NOT Installed
+Start MySQL	sudo systemctl start mysql	sudo apt install mysql-server -y then sudo systemctl start mysql
+Open MySQL	mysql -u root -p	Same after installation
+Start MongoDB	sudo systemctl start mongod	sudo apt install mongodb -y then sudo systemctl start mongodb
+Open MongoDB Shell	mongosh	Same after installation
+💡 Pro-Tip (Exam Shortcut)
+
+✅ To check if installed quickly:
+
+mysql --version
+mongod --version
+
+
+✅ To start both for exam in one go:
+
+sudo systemctl start mysql
+sudo systemctl start mongod
+
+
+✅ To open both:
+
+mysql -u root -p    # For SQL queries
+mongosh              # For MongoDB practicals
+
+
+✅ To exit both:
+
+exit
+
+🚀 In short — What to Type During Practical
+
+If installed:
+
+sudo systemctl start mysql
+mysql -u root -p
+
+sudo systemctl start mongod
+mongosh
+
+
+If not installed:
+
+sudo apt update
+sudo apt install mysql-server mongodb -y
+sudo systemctl start mysql
+sudo systemctl start mongod
+mysql -u root -p
+mongosh
+
+
+
+
+
+
+----------------------------------------------------------------------------------
+
+
+
+
+
 PART 1: 🗄️ MySQL / SQL / PL-SQL on Linux
 ⚙️ Step 1: Start MySQL Service
 
