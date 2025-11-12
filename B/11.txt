@@ -1,0 +1,189 @@
+Problem Statement 11 — DDL Using MySQL
+⚙️ Step 0: Create and Use Database
+CREATE DATABASE BankDB2;
+USE BankDB2;
+
+⚙️ Step 1: Create Tables with Referential Integrity
+🧱 Customer Table
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Cust_Address VARCHAR(100),
+  Phone_no BIGINT,
+  Email_ID VARCHAR(100),
+  Age INT
+);
+
+🧱 Branch Table
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(50),
+  Address VARCHAR(100)
+);
+
+🧱 Account Table
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(30),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+
+✅ Referential Integrity:
+
+Customer ↔ Account → CustID is FK in Account
+
+Branch ↔ Account → Branch_ID is FK in Account
+
+⚙️ Step 2: Insert Sample Data
+Customer
+INSERT INTO Customer VALUES
+(101, 'Meet', 'Karad', 9876543210, 'meet@gmail.com', 21),
+(102, 'Riya', 'Pune', 9823456789, 'riya@gmail.com', 40),
+(103, 'Karan', 'Sangli', 9934567890, 'karan@gmail.com', 48),
+(104, 'Tanya', 'Satara', 9845678901, 'tanya@gmail.com', 35),
+(105, 'Priya', 'Kolhapur', 9123456789, 'priya@gmail.com', 28);
+
+Branch
+INSERT INTO Branch VALUES
+(1, 'Karad Branch', 'Karad'),
+(2, 'Pune Branch', 'Pune'),
+(3, 'Sangli Branch', 'Sangli');
+
+Account
+INSERT INTO Account VALUES
+(201, 1, 101, '2019-05-12', 'Saving', 45000.00),
+(202, 2, 102, '2017-04-16', 'Current', 80000.00),
+(203, 3, 103, '2018-06-20', 'Saving', 50000.00),
+(204, 1, 104, '2019-10-25', 'Saving', 30000.00),
+(205, 2, 105, '2018-02-19', 'Loan', 60000.00);
+
+⚙️ Step 3: ER Diagram Description
+Entities:
+
+Customer → CustID (Primary Key)
+
+Branch → Branch_ID (Primary Key)
+
+Account → Account_no (Primary Key)
+
+Relationships:
+
+Customer ↔ Account: 1-to-Many
+→ One customer can have multiple accounts.
+
+Branch ↔ Account: 1-to-Many
+→ One branch can have multiple accounts.
+
+Diagram (Text Representation):
+Customer (CustID, Name, Address, Phone_no, Email_ID, Age)
+       | 1
+       |<---------- M
+       |
+     Account (Account_no, Branch_ID, CustID, date_open, Account_type, Balance)
+       |
+       | M
+       |----------> 1
+       |
+     Branch (Branch_ID, Branch_Name, Address)
+
+⚙️ Step 4: Create an Index on Primary Key of Account Table
+CREATE INDEX idx_account_no ON Account(Account_no);
+
+
+✅ Explanation:
+Although PRIMARY KEY automatically creates an index, this shows manual index creation.
+
+Check index:
+
+SHOW INDEX FROM Account;
+
+⚙️ Step 5: Create a View Customer_Info Displaying Customers with Age < 45
+CREATE VIEW Customer_Info AS
+SELECT * FROM Customer
+WHERE Age < 45;
+
+
+✅ Check:
+
+SELECT * FROM Customer_Info;
+
+⚙️ Step 6: Update the View — Set date_open = '2017-04-16'
+
+You can update the base table via the view (if MySQL allows direct updates).
+
+UPDATE Account
+SET date_open = '2017-04-16'
+WHERE CustID IN (
+  SELECT CustID FROM Customer_Info
+);
+
+
+✅ Explanation:
+Updates open date for customers aged below 45.
+
+⚙️ Step 7: Create a Sequence on Branch Table
+
+MySQL 8+ supports sequences.
+
+CREATE SEQUENCE branch_seq
+START WITH 4
+INCREMENT BY 1;
+
+
+✅ Usage:
+
+INSERT INTO Branch VALUES (NEXT VALUE FOR branch_seq, 'Nashik Branch', 'Nashik');
+
+⚙️ Step 8: Create Synonym ‘Branch_info’ for Branch Table
+
+MySQL does not directly support CREATE SYNONYM like Oracle,
+so we use a VIEW as Synonym.
+
+CREATE VIEW Branch_info AS
+SELECT * FROM Branch;
+
+
+✅ Now you can use:
+
+SELECT * FROM Branch_info;
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is DDL?	Data Definition Language — used to define database structure (CREATE, ALTER, DROP).
+What is Referential Integrity?	Ensures consistency between related tables using primary and foreign keys.
+What is a View?	A virtual table based on a query that displays data from one or more tables.
+Can we update data in a View?	Yes, if it’s based on a single table and doesn’t use aggregation or joins.
+What is an Index?	A data structure that speeds up data retrieval operations.
+What is a Sequence?	A database object that generates a sequence of numeric values automatically.
+What is a Synonym?	An alternate name for a table or view (used via a view in MySQL).
+What is a Primary Key?	A unique identifier for each record in a table.
+What is a Foreign Key?	A field in one table referencing the Primary Key of another table.
+What is the purpose of an ER Diagram?	To visually represent entities, attributes, and relationships in a database.
+⚡ Quick Linux Terminal Flow
+mysql -u root -p
+USE BankDB2;
+
+-- Step-by-step execution
+-- Create tables
+-- Insert data
+-- Create index
+-- Create view
+-- Update view data
+-- Create sequence
+-- Create synonym (view alias)
+
+✅ Quick Summary Table
+Task	Command / Concept
+Create Tables	CREATE TABLE ... FOREIGN KEY ...
+ER Diagram	1–M (Customer–Account), 1–M (Branch–Account)
+Index on Account	CREATE INDEX idx_account_no ON Account(Account_no);
+View (Customer_Info)	CREATE VIEW Customer_Info AS SELECT * FROM Customer WHERE Age < 45;
+Update View	UPDATE Account SET date_open='2017-04-16' ...
+Sequence	CREATE SEQUENCE branch_seq START WITH 4 INCREMENT BY 1;
+Synonym	CREATE VIEW Branch_info AS SELECT * FROM Branch;

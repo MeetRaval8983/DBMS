@@ -1,0 +1,128 @@
+-- Creating the Hotel Table
+CREATE TABLE Hotel (
+    HotelNo INT PRIMARY KEY,
+    Name VARCHAR(50),
+    City VARCHAR(50)
+);
+
+-- Creating the Room Table
+CREATE TABLE Room (
+    RoomNo INT,
+    HotelNo INT,
+    Type VARCHAR(20),
+    Price DECIMAL(10,2),
+    PRIMARY KEY (HotelNo, RoomNo),
+    FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo)
+);
+
+-- Creating the Guest Table
+CREATE TABLE Guest (
+    GuestNo INT PRIMARY KEY,
+    GuestName VARCHAR(50),
+    GuestAddress VARCHAR(100)
+);
+
+-- Creating the Booking Table
+CREATE TABLE Booking (
+    HotelNo INT,
+    GuestNo INT,
+    DateFrom DATE,
+    DateTo DATE,
+    RoomNo INT,
+    PRIMARY KEY (HotelNo, GuestNo, DateFrom),
+    FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo),
+    FOREIGN KEY (GuestNo) REFERENCES Guest(GuestNo),
+    FOREIGN KEY (HotelNo, RoomNo) REFERENCES Room(HotelNo, RoomNo)
+);
+
+-- Inserting Data into Hotel Table
+INSERT INTO Hotel (HotelNo, Name, City) VALUES
+(1, 'Grosvenor Hotel', 'London'),
+(2, 'Sea View Resort', 'Goa'),
+(3, 'Hilltop Inn', 'Manali'),
+(4, 'Sunrise Hotel', 'London');
+
+-- Inserting Data into Room Table
+INSERT INTO Room (RoomNo, HotelNo, Type, Price) VALUES
+(101, 1, 'Single', 3000.00),
+(102, 1, 'Double', 5000.00),
+(201, 2, 'Suite', 7000.00),
+(202, 2, 'Double', 4500.00),
+(301, 3, 'Single', 2500.00),
+(302, 3, 'Double', 4000.00),
+(401, 4, 'Suite', 8000.00),
+(402, 4, 'Single', 3500.00);
+
+-- Inserting Data into Guest Table
+INSERT INTO Guest (GuestNo, GuestName, GuestAddress) VALUES
+(11, 'Anil Kumar', 'Pune'),
+(12, 'Ravi Singh', 'Delhi'),
+(13, 'Neha Sharma', 'Mumbai'),
+(14, 'Isha Mehta', 'Bangalore');
+
+-- Inserting Data into Booking Table
+INSERT INTO Booking (HotelNo, GuestNo, DateFrom, DateTo, RoomNo) VALUES
+(1, 11, '2023-09-10', '2023-09-15', 101),
+(1, 12, '2023-09-12', '2023-09-20', 102),
+(2, 13, '2023-10-05', '2023-10-10', 201),
+(4, 14, '2023-09-18', '2023-09-25', 401);
+
+-------------------------------------------------------------
+Step 3: Solve Queries
+-------------------------------------------------------------
+
+-- 1. List full details of all hotels.
+SELECT * 
+FROM Hotel;
+
+-- 2. How many hotels are there?
+SELECT COUNT(*) AS Total_Hotels 
+FROM Hotel;
+
+-- 3. List the price and type of all rooms at the Grosvenor Hotel.
+SELECT Room.Price, Room.Type 
+FROM Room, Hotel 
+WHERE Room.HotelNo = Hotel.HotelNo 
+AND Hotel.Name = 'Grosvenor Hotel';
+
+-- 4. List the number of rooms in each hotel.
+SELECT Hotel.HotelNo, Hotel.Name, COUNT(Room.RoomNo) AS Total_Rooms 
+FROM Hotel, Room 
+WHERE Hotel.HotelNo = Room.HotelNo 
+GROUP BY Hotel.HotelNo, Hotel.Name;
+
+-- 5. Update the price of all rooms by 5%.
+UPDATE Room 
+SET Price = Price + (Price * 0.05);
+
+-- 6. List full details of all hotels in London.
+SELECT * 
+FROM Hotel 
+WHERE City = 'London';
+
+-- 7. What is the average price of a room?
+SELECT AVG(Price) AS Average_Price 
+FROM Room;
+
+-- 8. List all guests currently staying at the Grosvenor Hotel.
+SELECT Guest.GuestName 
+FROM Guest, Booking, Hotel 
+WHERE Guest.GuestNo = Booking.GuestNo 
+AND Hotel.HotelNo = Booking.HotelNo 
+AND Hotel.Name = 'Grosvenor Hotel';
+
+-- 9. List the number of rooms in each hotel in London.
+SELECT Hotel.Name, COUNT(Room.RoomNo) AS Total_Rooms 
+FROM Hotel, Room 
+WHERE Hotel.HotelNo = Room.HotelNo 
+AND Hotel.City = 'London' 
+GROUP BY Hotel.Name;
+
+-- 10. Create one view on above database and query it.
+CREATE VIEW Hotel_View AS 
+SELECT Hotel.Name AS HotelName, Room.Type, Room.Price, Hotel.City 
+FROM Hotel, Room 
+WHERE Hotel.HotelNo = Room.HotelNo;
+
+-- Querying the created view
+SELECT * FROM Hotel_View;

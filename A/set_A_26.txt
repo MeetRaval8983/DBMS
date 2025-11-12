@@ -1,0 +1,96 @@
+use DYPIT
+db.createCollection("zipdata")
+//zip.json
+[
+  {
+    "_id": "66002",
+    "city": "ATCHISON",
+    "state": "KS",
+    "pop": 1850,
+    "loc": [-95.207, 39.579]
+  },
+  {
+    "_id": "67401",
+    "city": "SALINA",
+    "state": "KS",
+    "pop": 4500,
+    "loc": [-97.611, 38.840]
+  },
+  {
+    "_id": "67601",
+    "city": "HAYS",
+    "state": "KS",
+    "pop": 2600,
+    "loc": [-99.327, 38.881]
+  },
+  {
+    "_id": "85001",
+    "city": "PHOENIX",
+    "state": "AZ",
+    "pop": 5200,
+    "loc": [-112.074, 33.448]
+  },
+  {
+    "_id": "85002",
+    "city": "PHOENIX",
+    "state": "AZ",
+    "pop": 3100,
+    "loc": [-112.070, 33.450]
+  },
+  {
+    "_id": "90001",
+    "city": "LOS ANGELES",
+    "state": "CA",
+    "pop": 6200,
+    "loc": [-118.243, 34.052]
+  },
+  {
+    "_id": "90002",
+    "city": "LOS ANGELES",
+    "state": "CA",
+    "pop": 4800,
+    "loc": [-118.245, 34.049]
+  },
+  {
+    "_id": "10001",
+    "city": "NEW YORK",
+    "state": "NY",
+    "pop": 8200,
+    "loc": [-73.996, 40.748]
+  },
+  {
+    "_id": "10002",
+    "city": "NEW YORK",
+    "state": "NY",
+    "pop": 7500,
+    "loc": [-73.989, 40.717]
+  },
+  {
+    "_id": "60601",
+    "city": "CHICAGO",
+    "state": "IL",
+    "pop": 7000,
+    "loc": [-87.623, 41.886]
+  }
+]
+
+
+//import 
+mongoimport --db DYPIT --collection zipdata --file zip.json --jsonArray
+
+var mapStatePop = function () {
+    emit(this.state, this.pop);
+};
+
+var reduceStatePop = function (key, values) {
+    return Array.sum(values);
+};
+
+db.zipdata.mapReduce(
+    mapStatePop,
+    reduceStatePop,
+    { out: "state_population" }
+)
+
+
+db.state_population.find()

@@ -1,0 +1,90 @@
+-- Creating the Dept Table
+CREATE TABLE Dept (
+    deptno INT PRIMARY KEY,
+    deptname VARCHAR(50),
+    location VARCHAR(50)
+);
+
+-- Creating the Emp Table
+CREATE TABLE Emp (
+    eno INT PRIMARY KEY,
+    ename VARCHAR(50),
+    job VARCHAR(50),
+    hiredate DATE,
+    salary DECIMAL(10,2),
+    commission DECIMAL(10,2),
+    deptno INT,
+    FOREIGN KEY (deptno) REFERENCES Dept(deptno)
+);
+
+-- Inserting Data into Dept Table
+INSERT INTO Dept (deptno, deptname, location) VALUES
+(10, 'Dev', 'Pune'),
+(20, 'Sales', 'Mumbai'),
+(30, 'HR', 'Delhi');
+
+-- Inserting Data into Emp Table
+INSERT INTO Emp (eno, ename, job, hiredate, salary, commission, deptno) VALUES
+(101, 'Ishita', 'Manager', '1981-06-20', 5000.00, 500.00, 10),
+(102, 'Rahul', 'Salesman', '1982-09-10', 3000.00, 300.00, 20),
+(103, 'Ishan', 'Clerk', '1980-12-15', 1500.00, NULL, 10),
+(104, 'Meena', 'Analyst', '1983-03-05', 4000.00, NULL, 30),
+(105, 'Suresh', 'Salesman', '1981-02-10', 3500.00, 250.00, 20),
+(106, 'Kiran', 'Developer', '1981-09-25', 2800.00, NULL, 10);
+
+-------------------------------------------------------------
+Step 3: Solve Queries
+-------------------------------------------------------------
+
+-- 1. List the maximum salary paid to salesman
+SELECT MAX(salary) AS Max_Salary_Salesman 
+FROM Emp 
+WHERE job = 'Salesman';
+
+-- 2. List name of emp whose name start with 'I'
+SELECT ename 
+FROM Emp 
+WHERE ename LIKE 'I%';
+
+-- 3. List details of emp who have joined before '30-sept-81'
+SELECT * 
+FROM Emp 
+WHERE hiredate < '1981-09-30';
+
+-- 4. List the emp details in the descending order of their basic salary
+SELECT * 
+FROM Emp 
+ORDER BY salary DESC;
+
+-- 5. List of no. of emp & avg salary for emp in the dept no '20'
+SELECT COUNT(*) AS No_of_Employees, AVG(salary) AS Avg_Salary 
+FROM Emp 
+WHERE deptno = 20;
+
+-- 6. List the avg salary, minimum salary of the emp hiredatewise for dept no '10'
+SELECT hiredate, AVG(salary) AS Avg_Salary, MIN(salary) AS Min_Salary 
+FROM Emp 
+WHERE deptno = 10 
+GROUP BY hiredate;
+
+-- 7. List emp name and its department
+SELECT Emp.ename, Dept.deptname 
+FROM Emp, Dept 
+WHERE Emp.deptno = Dept.deptno;
+
+-- 8. List total salary paid to each department
+SELECT Dept.deptname, SUM(Emp.salary) AS Total_Salary 
+FROM Emp, Dept 
+WHERE Emp.deptno = Dept.deptno 
+GROUP BY Dept.deptname;
+
+-- 9. List details of employee working in 'Dev' department
+SELECT Emp.* 
+FROM Emp, Dept 
+WHERE Emp.deptno = Dept.deptno 
+AND Dept.deptname = 'Dev';
+
+-- 10. Update salary of all employees in deptno 10 by 5 %
+UPDATE Emp 
+SET salary = salary + (salary * 0.05) 
+WHERE deptno = 10;

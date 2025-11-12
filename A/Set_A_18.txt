@@ -1,0 +1,151 @@
+18a
+
+CREATE TABLE clientmstr (
+    client_id INT PRIMARY KEY,
+    client_name VARCHAR(100),
+    client_email VARCHAR(100),
+    client_phone VARCHAR(20)
+);
+
+CREATE TABLE audit_trade (
+    audit_id INT AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(10),        -- 'UPDATE' or 'DELETE'
+    client_id INT,
+    client_name VARCHAR(100),
+    client_email VARCHAR(100),
+    client_phone VARCHAR(20),
+    action_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert sample data into clientmstr table
+INSERT INTO clientmstr (client_id, client_name, client_email, client_phone)
+VALUES
+    (1, 'John Doe', 'john.doe@example.com', '123-456-7890'),
+    (2, 'Jane Smith', 'jane.smith@example.com', '987-654-3210');
+
+
+DELIMITER $$
+
+CREATE TRIGGER audit_update_client
+AFTER UPDATE ON clientmstr
+FOR EACH ROW
+BEGIN
+    -- Insert old values into audit_trade for UPDATE action
+    INSERT INTO audit_trade (action, client_id, client_name, client_email, client_phone)
+    VALUES ('UPDATE', OLD.client_id, OLD.client_name, OLD.client_email, OLD.client_phone);
+END$$
+
+DELIMITER ;
+
+
+DELIMITER $$
+
+CREATE TRIGGER audit_delete_client
+AFTER DELETE ON clientmstr
+FOR EACH ROW
+BEGIN
+    -- Insert old values into audit_trade for DELETE action
+    INSERT INTO audit_trade (action, client_id, client_name, client_email, client_phone)
+    VALUES ('DELETE', OLD.client_id, OLD.client_name, OLD.client_email, OLD.client_phone);
+END$$
+
+DELIMITER ;
+
+
+-- Update the record with client_id = 1
+UPDATE clientmstr
+SET client_name = 'Johnathan Doe', client_email = 'johnathan.doe@example.com', client_phone = '111-222-3333'
+WHERE client_id = 1;
+
+
+-- Check audit_trade table to see the logged update action
+SELECT * FROM audit_trade;
+
+
+-- Delete the record with client_id = 2
+DELETE FROM clientmstr
+WHERE client_id = 2;
+
+SELECT * FROM audit_trade;
+
+
+------------------------------------------------------------------------
+18b
+
+-- FIX: To ensure logging persists after a transaction rollback (due to SIGNAL command),
+-- we set the Tracking table to use the non-transactional MyISAM engine.
+
+-- 1. Create and use the database
+DROP DATABASE IF EXISTS try;
+CREATE DATABASE try;
+USE try;
+
+-- 2. Create Emp table (Uses default transactional engine, usually InnoDB)
+CREATE TABLE Emp (
+    e_no INT PRIMARY KEY,
+    e_name VARCHAR(100),
+    salary DECIMAL(10, 2)
+);
+
+-- 3. Create Tracking table to store failed salary attempts
+-- *** FIX APPLIED HERE: ENGINE=MyISAM ***
+CREATE TABLE Tracking (
+    e_no INT,
+    salary DECIMAL(10, 2),
+    attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=MyISAM;
+
+-- Change delimiter to allow the trigger body to contain semicolons
+DELIMITER $$
+
+-- 4. BEFORE INSERT Trigger: Rejects inserts with salary < 50000 and logs the attempt
+DROP TRIGGER IF EXISTS before_insert_emp$$
+CREATE TRIGGER before_insert_emp
+BEFORE INSERT ON Emp
+FOR EACH ROW
+BEGIN
+    -- Check if the salary is less than Rs. 50,000
+    IF NEW.salary < 50000 THEN
+        -- Log the failed record into MyISAM table (which commits immediately)
+        INSERT INTO Tracking (e_no, salary) VALUES (NEW.e_no, NEW.salary);
+
+        -- Reject the insert operation with an error (causes transaction rollback on Emp)
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Salary cannot be less than Rs. 50,000. Attempt has been successfully logged.';
+    END IF;
+END$$
+
+-- 5. BEFORE UPDATE Trigger: Rejects updates to salary < 50000 and logs the attempt
+DROP TRIGGER IF EXISTS before_update_emp$$
+CREATE TRIGGER before_update_emp
+BEFORE UPDATE ON Emp
+FOR EACH ROW
+BEGIN
+    -- Only check if the salary value has actually changed
+    IF OLD.salary <> NEW.salary THEN
+        -- Check if the new salary is less than Rs. 50,000
+        IF NEW.salary < 50000 THEN
+            -- Log the failed update attempt into MyISAM table
+            INSERT INTO Tracking (e_no, salary) VALUES (NEW.e_no, NEW.salary);
+
+            -- Reject the update operation with an error
+            SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'New salary cannot be less than Rs. 50,000. Attempt has been successfully logged.';
+        END IF;
+    END IF;
+END$$
+
+-- Restore the delimiter
+DELIMITER ;
+
+-- 6. Demonstration Steps (run these in the MySQL monitor)
+
+-- a. Successful insert (Salary >= 50000)
+INSERT INTO Emp (e_no, e_name, salary) VALUES (101, 'Alice Smith', 65000);
+
+-- b. Failed insert (Salary < 50000) -> Trigger fires, Emp INSERT is rejected, Tracking INSERT persists.
+INSERT INTO Emp (e_no, e_name, salary) VALUES (102, 'Bob Johnson', 45000);
+
+-- c. Failed update (Trying to set salary < 50000) -> Trigger fires, Emp UPDATE is rejected, Tracking INSERT persists.
+UPDATE Emp SET salary = 49999 WHERE e_no = 101;
+
+-- d. Check the Tracking table (it should now show 2 entries)
+    SELECT * FROM Tracking;

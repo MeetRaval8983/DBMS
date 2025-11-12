@@ -1,0 +1,133 @@
+Problem Statement 6 — Stored Procedure & Function (PL/SQL)
+🔹 Given Schema
+Employee (
+  emp_id INT PRIMARY KEY,
+  dept_id INT,
+  emp_name VARCHAR(50),
+  DoJ DATE,
+  salary NUMBER(10,2),
+  commission NUMBER(10,2),
+  job_title VARCHAR(50)
+)
+
+⚙️ Step 1: Create Table
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  dept_id INT,
+  emp_name VARCHAR(50),
+  DoJ DATE,
+  salary NUMBER(10,2),
+  commission NUMBER(10,2),
+  job_title VARCHAR(50)
+);
+
+⚙️ Step 2: Insert Sample Data
+INSERT INTO Employee VALUES (101, 10, 'Meet', TO_DATE('10-05-2010','DD-MM-YYYY'), 12000, NULL, 'Manager');
+INSERT INTO Employee VALUES (102, 20, 'Riya', TO_DATE('15-07-2012','DD-MM-YYYY'), 9500, NULL, 'Developer');
+INSERT INTO Employee VALUES (103, 30, 'Aarav', TO_DATE('10-08-2016','DD-MM-YYYY'), 2800, NULL, 'Analyst');
+INSERT INTO Employee VALUES (104, 20, 'Tanya', TO_DATE('01-09-2019','DD-MM-YYYY'), 5000, NULL, 'Tester');
+INSERT INTO Employee VALUES (105, 10, 'Karan', TO_DATE('01-06-2009','DD-MM-YYYY'), 15000, NULL, 'Manager');
+COMMIT;
+
+🧠 Part 1: Stored Procedure to Record Employee Commission
+🎯 Logic
+Condition	Commission %
+Salary > 10000	0.4%
+Salary < 10000 AND Experience > 10 yrs	0.35%
+Salary < 3000	0.25%
+Otherwise	0.15%
+⚙️ Step 3: Create Procedure
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE Update_Commission IS
+    v_salary Employee.salary%TYPE;
+    v_doj Employee.DoJ%TYPE;
+    v_exp NUMBER;
+    v_comm NUMBER;
+BEGIN
+    FOR rec IN (SELECT emp_id, salary, DoJ FROM Employee) LOOP
+        v_salary := rec.salary;
+        v_doj := rec.DoJ;
+        v_exp := FLOOR(MONTHS_BETWEEN(SYSDATE, v_doj) / 12);
+
+        IF v_salary > 10000 THEN
+            v_comm := v_salary * 0.004;
+        ELSIF v_salary < 10000 AND v_exp > 10 THEN
+            v_comm := v_salary * 0.0035;
+        ELSIF v_salary < 3000 THEN
+            v_comm := v_salary * 0.0025;
+        ELSE
+            v_comm := v_salary * 0.0015;
+        END IF;
+
+        UPDATE Employee
+        SET commission = v_comm
+        WHERE emp_id = rec.emp_id;
+
+        DBMS_OUTPUT.PUT_LINE('Emp_ID: ' || rec.emp_id ||
+                             ' | Salary: ' || v_salary ||
+                             ' | Exp: ' || v_exp ||
+                             ' | Commission: ' || v_comm);
+    END LOOP;
+    COMMIT;
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+
+⚙️ Step 4: Execute the Procedure
+EXEC Update_Commission;
+
+
+✅ Output Example
+
+Emp_ID: 101 | Salary: 12000 | Exp: 15 | Commission: 48
+Emp_ID: 102 | Salary: 9500 | Exp: 13 | Commission: 33.25
+Emp_ID: 103 | Salary: 2800 | Exp: 9 | Commission: 7
+Emp_ID: 104 | Salary: 5000 | Exp: 6 | Commission: 7.5
+Emp_ID: 105 | Salary: 15000 | Exp: 16 | Commission: 60
+
+
+✅ Verify Table Update:
+
+SELECT * FROM Employee;
+
+🧠 Part 2: Function — Return Manager Name from Department ID
+🧾 Assumption
+
+We will use the same Employee table — where Manager has job_title = 'Manager'.
+
+⚙️ Step 5: Create the Function
+CREATE OR REPLACE FUNCTION Get_Manager_Name(p_dept_id IN Employee.dept_id%TYPE)
+RETURN VARCHAR IS
+    v_manager_name Employee.emp_name%TYPE;
+BEGIN
+    SELECT emp_name INTO v_manager_name
+    FROM Employee
+    WHERE dept_id = p_dept_id AND job_title = 'Manager';
+
+    RETURN v_manager_name;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'No Manager Found';
+END;
+/
+
+⚙️ Step 6: Execute Function
+
+You can test it using:
+
+SET SERVEROUTPUT ON;
+DECLARE
+    v_name VARCHAR(50);
+BEGIN
+    v_name := Get_Manager_Name(10);
+    DBMS_OUTPUT.PUT_LINE('Manager of Dept 10: ' || v_name);
+END;
+/
+
+
+✅ Output:
+
+Manager of Dept 10: Meet

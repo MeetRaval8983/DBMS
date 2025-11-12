@@ -1,0 +1,129 @@
+Problem Statement 16 — MongoDB Database Connectivity with Java
+⚙️ Step 1: Add MongoDB Java Driver
+
+If using an IDE (like IntelliJ, VS Code, or Eclipse):
+You must add MongoDB Java Driver (jar file).
+
+🔸 Option 1: Maven (recommended)
+
+Add this dependency in your pom.xml:
+
+<dependency>
+  <groupId>org.mongodb</groupId>
+  <artifactId>mongodb-driver-sync</artifactId>
+  <version>4.11.1</version>  <!-- or latest -->
+</dependency>
+
+🔸 Option 2: Direct JAR File
+
+If not using Maven, download:
+👉 https://mvnrepository.com/artifact/org.mongodb/mongodb-driver-sync
+
+Then add jar to your project classpath:
+
+mongodb-driver-sync-x.x.x.jar
+
+⚙️ Step 2: Make Sure MongoDB Is Running
+
+Open your Linux terminal and start MongoDB service:
+
+sudo systemctl start mongod
+
+
+Or in Windows (if local setup):
+
+mongod
+
+⚙️ Step 3: Java Program — MongoDB Connectivity Example
+
+File Name: MongoDBConnect.java
+
+import com.mongodb.MongoClient;
+import com.mongodb.MongoClientURI;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import org.bson.Document;
+import com.mongodb.client.FindIterable;
+import java.util.Iterator;
+
+public class MongoDBConnect {
+    public static void main(String[] args) {
+        try {
+            // 1️⃣ Connect to MongoDB Server
+            MongoClientURI uri = new MongoClientURI("mongodb://localhost:27017");
+            MongoClient mongoClient = new MongoClient(uri);
+            System.out.println("✅ Connected to MongoDB successfully!");
+
+            // 2️⃣ Access Database
+            MongoDatabase database = mongoClient.getDatabase("collegeDB");
+            System.out.println("✅ Database selected: " + database.getName());
+
+            // 3️⃣ Create Collection (if not exists)
+            MongoCollection<Document> collection = database.getCollection("Student");
+            System.out.println("✅ Collection selected: Student");
+
+            // 4️⃣ Insert a Document
+            Document student = new Document("roll_no", 101)
+                    .append("name", "Meet Raval")
+                    .append("class", "TE")
+                    .append("dept", "CSE")
+                    .append("marks", 88);
+            collection.insertOne(student);
+            System.out.println("✅ Record inserted successfully!");
+
+            // 5️⃣ Retrieve All Documents
+            System.out.println("\n📜 Displaying all student records:");
+            FindIterable<Document> iterDoc = collection.find();
+            Iterator<Document> it = iterDoc.iterator();
+
+            while (it.hasNext()) {
+                System.out.println(it.next());
+            }
+
+            // 6️⃣ Close Connection
+            mongoClient.close();
+            System.out.println("\n🔒 MongoDB connection closed successfully.");
+        } catch (Exception e) {
+            System.out.println("❌ Error: " + e.getMessage());
+        }
+    }
+}
+
+⚙️ Step 4: Run the Program
+Compile:
+javac -cp ".:mongodb-driver-sync-4.11.1.jar" MongoDBConnect.java
+
+Run:
+java -cp ".:mongodb-driver-sync-4.11.1.jar" MongoDBConnect
+
+✅ Expected Output:
+✅ Connected to MongoDB successfully!
+✅ Database selected: collegeDB
+✅ Collection selected: Student
+✅ Record inserted successfully!
+
+📜 Displaying all student records:
+Document{{_id=..., roll_no=101, name=Meet Raval, class=TE, dept=CSE, marks=88}}
+
+🔒 MongoDB connection closed successfully.
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is MongoDB?	MongoDB is a NoSQL, document-oriented database that stores data in JSON-like documents.
+How do you connect Java to MongoDB?	Using the MongoDB Java Driver (mongodb-driver-sync library).
+What is a Document in MongoDB Java API?	A key-value pair structure used to represent records (like JSON objects).
+What class is used to connect to MongoDB?	MongoClient class.
+What is the default MongoDB port?	27017
+How do you select a database?	mongoClient.getDatabase("db_name");
+How do you select a collection?	database.getCollection("collection_name");
+How do you insert a document?	collection.insertOne(document);
+How do you retrieve all documents?	collection.find();
+What is org.bson.Document used for?	To create and represent MongoDB documents in Java.
+⚡ Explanation of Java Code
+Step	Code	Purpose
+1️⃣	MongoClient	Connects Java to MongoDB server
+2️⃣	getDatabase()	Accesses the specific database
+3️⃣	getCollection()	Accesses or creates collection
+4️⃣	insertOne()	Inserts a document
+5️⃣	find()	Retrieves all records
+6️⃣	close()	Closes the connection

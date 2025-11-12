@@ -1,0 +1,53 @@
+use DYPIT
+db.createCollection("Teachers")
+db.createCollection("Students")
+db.Teachers.aggregate([
+  { 
+    $group: { 
+      _id: "$dname",
+      avg_salary: { $avg: "$salary" }
+    }
+  }
+])
+db.Teachers.aggregate([
+  {
+    $group: {
+      _id: "$dname",
+      total_employees: { $sum: 1 }
+    }
+  }
+])
+db.Teachers.aggregate([
+  {
+    $group: {
+      _id: "$dname",
+      total_salary: { $sum: "$salary" }
+    }
+  },
+  {
+    $match: { total_salary: { $gte: 50000 } }
+  }
+])
+db.Teachers.aggregate([
+  { $group: { _id: null, max_salary: { $max: "$salary" } } }
+])
+db.Teachers.aggregate([
+  { $group: { _id: null, min_salary: { $min: "$salary" } } }
+])
+db.Teachers.aggregate([
+  { $match: { dname: "Computer" } },
+  { $group: { _id: null, total_salary: { $sum: "$salary" } } }
+])
+db.Teachers.aggregate([
+  { $group: { _id: null, avg_experience: { $avg: "$experience" } } }
+])
+db.Students.createIndex(
+  { roll_no: 1 },
+  { unique: true }
+)
+db.Teachers.createIndex(
+  { dname: 1, salary: -1 }
+)
+show collections
+db.Teachers.getIndexes()
+db.Students.getIndexes()

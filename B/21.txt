@@ -1,0 +1,131 @@
+Problem Statement 21 — Triggers (Salary Change & CEO Protection)
+⚙️ Step 1: Create Tables
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  emp_name VARCHAR(50),
+  salary NUMBER(10,2),
+  designation VARCHAR(50)
+);
+
+CREATE TABLE Salary_Backup (
+  emp_id INT,
+  old_salary NUMBER(10,2),
+  new_salary NUMBER(10,2),
+  salary_difference NUMBER(10,2)
+);
+
+⚙️ Step 2: Insert Sample Data
+INSERT INTO Employee VALUES (101, 'Meet', 50000, 'Developer');
+INSERT INTO Employee VALUES (102, 'Riya', 70000, 'Manager');
+INSERT INTO Employee VALUES (103, 'Aarav', 120000, 'CEO');
+INSERT INTO Employee VALUES (104, 'Karan', 60000, 'Tester');
+COMMIT;
+
+
+✅ Check:
+
+SELECT * FROM Employee;
+
+🧩 1️⃣ Trigger — Record Salary Change in Salary_Backup
+🔸 Requirement:
+
+Whenever an employee’s salary is updated, automatically insert the old, new, and difference into the backup table.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER trg_salary_change
+AFTER UPDATE OF salary ON Employee
+FOR EACH ROW
+BEGIN
+  INSERT INTO Salary_Backup (emp_id, old_salary, new_salary, salary_difference)
+  VALUES (:OLD.emp_id, :OLD.salary, :NEW.salary, (:NEW.salary - :OLD.salary));
+
+  DBMS_OUTPUT.PUT_LINE('✅ Salary change recorded for Employee ID: ' || :OLD.emp_id);
+END;
+/
+
+🔸 Test the Trigger:
+UPDATE Employee
+SET salary = 55000
+WHERE emp_id = 101;
+
+
+✅ Expected Output:
+
+✅ Salary change recorded for Employee ID: 101
+
+
+Check backup table:
+
+SELECT * FROM Salary_Backup;
+
+
+✅ Output Example:
+
+emp_id	old_salary	new_salary	salary_difference
+101	50000	55000	5000
+
+✅ Explanation:
+
+Type: AFTER UPDATE
+
+Timing: Fires automatically after salary update
+
+:OLD & :NEW: Pseudo-records holding old and new column values
+
+Purpose: Keeps a historical record of salary changes
+
+🧩 2️⃣ Trigger — Prevent Deletion of CEO Record
+🔸 Requirement:
+
+Prevent deletion of any employee whose designation = 'CEO'.
+
+🔸 Code:
+CREATE OR REPLACE TRIGGER trg_prevent_ceo_delete
+BEFORE DELETE ON Employee
+FOR EACH ROW
+BEGIN
+  IF :OLD.designation = 'CEO' THEN
+    RAISE_APPLICATION_ERROR(-20002, '❌ Deletion not allowed: CEO record cannot be deleted!');
+  END IF;
+END;
+/
+
+🔸 Test the Trigger:
+Try deleting CEO:
+DELETE FROM Employee WHERE emp_id = 103;
+
+
+✅ Output:
+
+ORA-20002: ❌ Deletion not allowed: CEO record cannot be deleted!
+
+Try deleting other employee:
+DELETE FROM Employee WHERE emp_id = 104;
+
+
+✅ Works successfully (only non-CEO).
+
+✅ Explanation:
+
+Type: BEFORE DELETE
+
+Checks the designation before deletion.
+
+If designation = 'CEO', raises an application error and cancels the delete operation.
+
+Ensures data integrity and business rules are enforced at DB level.
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is a Trigger?	A PL/SQL block that executes automatically when a specified event occurs.
+What are the types of Triggers?	BEFORE, AFTER, and INSTEAD OF triggers.
+What are Row-level and Statement-level Triggers?	Row-level executes for each affected row; statement-level executes once per statement.
+What is :OLD and :NEW?	Pseudo-records: :OLD stores old values, :NEW stores new values of the row being changed.
+When do we use AFTER UPDATE?	When we need to perform actions after updating data, like logging changes.
+When do we use BEFORE DELETE?	When we need to check or prevent a deletion before it occurs.
+Can a trigger stop a DML operation?	Yes — by raising an exception using RAISE_APPLICATION_ERROR.
+Why is a Salary Backup Trigger important?	It maintains salary change history for audit or HR reports.
+Why should CEO not be deleted?	To preserve critical leadership data and maintain company integrity.
+What is RAISE_APPLICATION_ERROR used for?	To display custom error messages and stop transaction execution.

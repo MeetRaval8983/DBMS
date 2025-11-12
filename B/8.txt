@@ -1,0 +1,134 @@
+Problem Statement 8 — JOINS & SUBQUERIES Using MySQL
+⚙️ Step 1: Create Database
+CREATE DATABASE CompanyDB;
+USE CompanyDB;
+
+⚙️ Step 2: Create Tables with Referential Integrity
+🧱 Manager Table
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(50)
+);
+
+🧱 Locations Table
+CREATE TABLE Locations (
+  Location_id INT PRIMARY KEY,
+  Street_address VARCHAR(100),
+  Postal_code VARCHAR(10),
+  City VARCHAR(50),
+  State VARCHAR(50),
+  Country_id VARCHAR(50)
+);
+
+🧱 Departments Table
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(50),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+🧱 Employee Table
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(50),
+  Last_name VARCHAR(50),
+  Hire_date DATE,
+  Salary DECIMAL(10,2),
+  Job_title VARCHAR(50),
+  Manager_id INT,
+  Department_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Department_id) REFERENCES Departments(Department_id)
+);
+
+⚙️ Step 3: Insert Sample Data
+Managers
+INSERT INTO Manager VALUES
+(1, 'Jones'),
+(2, 'Smith'),
+(3, 'Anderson');
+
+Locations
+INSERT INTO Locations VALUES
+(101, '123 Main St', '411001', 'Pune', 'Maharashtra', 'India'),
+(102, '200 Wall St', '10005', 'New York', 'New York', 'United States'),
+(103, '10 Park Ave', '90001', 'Los Angeles', 'California', 'United States');
+
+Departments
+INSERT INTO Departments VALUES
+(10, 'HR', 1, 101),
+(20, 'IT', 2, 102),
+(30, 'Finance', 3, 103);
+
+Employees
+INSERT INTO Employee VALUES
+(201, 'Meet', 'Raval', '2015-05-10', 55000, 'Developer', 2, 20),
+(202, 'Riya', 'Singh', '2016-07-15', 45000, 'Tester', 1, 10),
+(203, 'Aarav', 'Patel', '2018-06-20', 48000, 'Analyst', 2, 20),
+(204, 'Tanya', 'Desai', '2020-01-10', 60000, 'Manager', 3, 30),
+(205, 'Karan', 'Shah', '2019-03-25', 38000, 'Support', 1, 10);
+
+🧠 Step 4: Solve the Queries
+🔹 1️⃣ Names (first_name, last_name) and salaries of employees who have higher salary than the employee whose last_name = 'Singh'
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary > (
+  SELECT Salary
+  FROM Employee
+  WHERE Last_name = 'Singh'
+);
+
+
+✅ Explanation:
+This uses a subquery to find Singh’s salary and compares others against it.
+
+🔹 2️⃣ Names (first_name, last_name) of employees who have a manager and work for a department based in the United States
+SELECT e.First_name, e.Last_name
+FROM Employee e
+JOIN Departments d ON e.Department_id = d.Department_id
+JOIN Locations l ON d.Location_id = l.Location_id
+WHERE e.Manager_id IS NOT NULL
+  AND l.Country_id = 'United States';
+
+
+✅ Explanation:
+This uses JOINs across Employee → Departments → Locations, filtering U.S.-based departments.
+
+🔹 3️⃣ Names (first_name, last_name) and salary of employees whose salary is greater than the average salary
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary > (
+  SELECT AVG(Salary)
+  FROM Employee
+);
+
+
+✅ Explanation:
+Uses aggregate subquery (AVG) to compare each salary with the company average.
+
+🔹 4️⃣ Employee ID, Name (Last_name) along with their Manager_ID and Manager Name (Last_name)
+SELECT e.Employee_id, e.Last_name AS Employee_Name,
+       e.Manager_id, m.Manager_name AS Manager_Name
+FROM Employee e
+JOIN Manager m ON e.Manager_id = m.Manager_id;
+
+
+✅ Explanation:
+JOIN between Employee and Manager tables shows hierarchical relationship.
+
+🔹 5️⃣ Names and Hire Date of employees who were hired after 'Jones'
+SELECT First_name, Last_name, Hire_date
+FROM Employee
+WHERE Hire_date > (
+  SELECT Hire_date
+  FROM Employee e
+  JOIN Manager m ON e.Manager_id = m.Manager_id
+  WHERE m.Manager_name = 'Jones'
+);
+
+
+✅ Explanation:
+Finds Jones’s hire date and shows employees hired later.

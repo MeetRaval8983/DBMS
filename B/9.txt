@@ -1,0 +1,165 @@
+Problem Statement 9 — Cursors in PL/SQL
+⚙️ Step 1: Create and Insert Table Data
+CREATE TABLE Employee (
+  Emp_id INT PRIMARY KEY,
+  Emp_Name VARCHAR(50),
+  Salary NUMBER(10,2)
+);
+
+INSERT INTO Employee VALUES (101, 'Meet', 65000);
+INSERT INTO Employee VALUES (102, 'Riya', 45000);
+INSERT INTO Employee VALUES (103, 'Karan', 52000);
+INSERT INTO Employee VALUES (104, 'Tanya', 30000);
+INSERT INTO Employee VALUES (105, 'Aarav', 80000);
+COMMIT;
+
+
+✅ Check:
+
+SELECT * FROM Employee;
+
+🧩 1️⃣ Explicit Cursor — Display All Employees with Salary > 50,000
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+  v_emp_id Employee.Emp_id%TYPE;
+  v_emp_name Employee.Emp_Name%TYPE;
+  v_salary Employee.Salary%TYPE;
+
+  CURSOR emp_cursor IS
+    SELECT Emp_id, Emp_Name, Salary
+    FROM Employee
+    WHERE Salary > 50000;
+BEGIN
+  OPEN emp_cursor;
+  LOOP
+    FETCH emp_cursor INTO v_emp_id, v_emp_name, v_salary;
+    EXIT WHEN emp_cursor%NOTFOUND;
+
+    DBMS_OUTPUT.PUT_LINE('Emp_ID: ' || v_emp_id ||
+                         ' | Name: ' || v_emp_name ||
+                         ' | Salary: ' || v_salary);
+  END LOOP;
+  CLOSE emp_cursor;
+END;
+/
+
+
+✅ Output Example:
+
+Emp_ID: 101 | Name: Meet | Salary: 65000
+Emp_ID: 103 | Name: Karan | Salary: 52000
+Emp_ID: 105 | Name: Aarav | Salary: 80000
+
+
+✅ Explanation for viva:
+
+Explicit cursor is manually declared, opened, fetched, and closed.
+
+%NOTFOUND checks if more rows exist.
+
+🧩 2️⃣ Implicit Cursor — Display Total Number of Tuples in Employee Table
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+  v_count NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_count FROM Employee;
+
+  DBMS_OUTPUT.PUT_LINE('Total Number of Employees: ' || v_count);
+END;
+/
+
+
+✅ Output Example:
+
+Total Number of Employees: 5
+
+
+✅ Explanation:
+
+When SQL statements like SELECT INTO execute inside PL/SQL, implicit cursors are automatically created.
+
+You don’t need to declare or open them manually.
+
+🧩 3️⃣ Parameterized Cursor — Display Salary of Employee ID Entered by User
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+  v_emp_id Employee.Emp_id%TYPE := &emp_id;
+  v_emp_name Employee.Emp_Name%TYPE;
+  v_salary Employee.Salary%TYPE;
+
+  CURSOR emp_cursor(p_id Employee.Emp_id%TYPE) IS
+    SELECT Emp_Name, Salary
+    FROM Employee
+    WHERE Emp_id = p_id;
+BEGIN
+  OPEN emp_cursor(v_emp_id);
+  FETCH emp_cursor INTO v_emp_name, v_salary;
+
+  IF emp_cursor%FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Employee ID: ' || v_emp_id);
+    DBMS_OUTPUT.PUT_LINE('Name: ' || v_emp_name);
+    DBMS_OUTPUT.PUT_LINE('Salary: ' || v_salary);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('No employee found with ID ' || v_emp_id);
+  END IF;
+
+  CLOSE emp_cursor;
+END;
+/
+
+
+✅ Input Example:
+
+Enter value for emp_id: 103
+
+
+✅ Output Example:
+
+Employee ID: 103
+Name: Karan
+Salary: 52000
+
+
+✅ Explanation:
+
+A parameterized cursor accepts input parameters when it is opened.
+
+Used when query conditions vary (like employee ID, department, etc.).
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is a Cursor?	A pointer that fetches rows one by one from a query result in PL/SQL.
+Types of Cursors?	Implicit and Explicit.
+What is an Explicit Cursor?	A cursor defined and controlled manually using OPEN, FETCH, and CLOSE.
+What is an Implicit Cursor?	Automatically created by PL/SQL for SELECT INTO, INSERT, UPDATE, or DELETE statements.
+What is a Parameterized Cursor?	A cursor that takes arguments/parameters when opened.
+What is %FOUND?	Returns TRUE if the last fetch returned a row.
+What is %NOTFOUND?	Returns TRUE if the last fetch did not return any row.
+What is %ROWCOUNT?	Returns the number of rows fetched so far.
+What is %ISOPEN?	Checks if the cursor is currently open.
+Why do we use Cursors?	To process query results row-by-row, especially when multiple records are returned.
+⚡ Linux Terminal Flow for Practical
+sqlplus / as sysdba
+
+
+Then:
+
+SET SERVEROUTPUT ON;
+
+-- Create Employee table
+-- Insert data
+-- Run Explicit Cursor block
+-- Run Implicit Cursor block
+-- Run Parameterized Cursor block
+
+✅ Quick Revision Summary
+Type	Cursor Name / Query	Purpose
+Explicit	emp_cursor with Salary > 50000	Manual open, fetch, close
+Implicit	SELECT COUNT(*) INTO v_count	Auto-created by PL/SQL
+Parameterized	emp_cursor(p_id)	Takes employee id as input

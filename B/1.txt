@@ -1,0 +1,103 @@
+BEFORE YOU START
+
+Check if MongoDB service is running:
+
+sudo systemctl status mongod
+
+
+If not active, start it:
+
+sudo systemctl start mongod
+
+
+Then open the shell:
+
+mongosh
+
+
+or older versions:
+
+mongo
+
+STEP 1: Create & Use Database
+use collegeDB
+
+
+This creates and switches to the database.
+
+STEP 2: Create Collection
+db.createCollection("Student")
+
+
+Collection acts like a table.
+
+STEP 3: Insert 10 Documents
+
+Type or paste carefully:
+
+db.Student.insertMany([
+  { Roll_No: "A01", Name: "Meet", Class: "SE", Marks: 85, Address: "Karad", Enrolled_Courses: ["DBMS", "TOC", "AI"] },
+  { Roll_No: "A02", Name: "Riya", Class: "TE", Marks: 92, Address: "Pune", Enrolled_Courses: ["OS", "DBMS", "CN"] },
+  { Roll_No: "A03", Name: "Aarav", Class: "BE", Marks: 75, Address: "Satara", Enrolled_Courses: ["TOC", "ML"] },
+  { Roll_No: "A04", Name: "Priya", Class: "SE", Marks: 64, Address: "Kolhapur", Enrolled_Courses: ["DBMS", "SE"] },
+  { Roll_No: "A05", Name: "Karan", Class: "TE", Marks: 55, Address: "Karad", Enrolled_Courses: ["CN", "OS"] },
+  { Roll_No: "A06", Name: "Neha", Class: "BE", Marks: 19, Address: "Sangli", Enrolled_Courses: ["TOC", "DBMS"] },
+  { Roll_No: "A07", Name: "Aditya", Class: "SE", Marks: 47, Address: "Pune", Enrolled_Courses: ["OS", "AI"] },
+  { Roll_No: "A08", Name: "Tanya", Class: "TE", Marks: 60, Address: "Karad", Enrolled_Courses: ["CN", "DBMS", "TOC"] },
+  { Roll_No: "A09", Name: "Rahul", Class: "BE", Marks: 30, Address: "Satara", Enrolled_Courses: ["AI", "SE"] },
+  { Roll_No: "A10", Name: "Simran", Class: "SE", Marks: 40, Address: "Pune", Enrolled_Courses: ["DBMS", "CN"] }
+])
+
+
+Check inserted data:
+
+db.Student.find().pretty()
+
+STEP 4: Queries (Execute One by One)
+1️ Names of students who have enrolled in “DBMS” or “TOC”
+db.Student.find(
+  { Enrolled_Courses: { $in: ["DBMS", "TOC"] } },
+  { Name: 1, _id: 0 }
+)
+
+2️ Roll numbers & class where marks > 50 OR class = TE
+db.Student.find(
+  { $or: [ { Marks: { $gt: 50 } }, { Class: "TE" } ] },
+  { Roll_No: 1, Class: 1, _id: 0 }
+)
+
+3️⃣ Update record of roll_no A10
+db.Student.updateOne(
+  { Roll_No: "A10" },
+  { $set: { Name: "Simran Kaur", Class: "TE", Marks: 77, Address: "Pune", Enrolled_Courses: ["DBMS", "TOC"] } }
+)
+
+
+Check update result:
+
+db.Student.find({ Roll_No: "A10" }).pretty()
+
+4️⃣ Display names with 3rd and 4th highest marks
+db.Student.find({}, { Name: 1, Marks: 1, _id: 0 })
+  .sort({ Marks: -1 })
+  .skip(2)
+  .limit(2)
+
+5️⃣ Delete students having marks < 20
+db.Student.deleteMany({ Marks: { $lt: 20 } })
+
+
+ Check remaining:
+
+db.Student.find().pretty()
+
+6️⃣ Delete only first record from collection
+db.Student.deleteOne({})
+
+
+ Check after deletion:
+
+db.Student.find().pretty()
+
+ STEP 5: Exit MongoDB
+exit

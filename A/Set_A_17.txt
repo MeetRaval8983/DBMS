@@ -1,0 +1,164 @@
+for 17a question refer the question 16a
+
+-----------------------------
+
+16b
+
+
+CREATE TABLE N_RollCall (
+    roll INT PRIMARY KEY,
+    name VARCHAR(100),
+    date_of_entry DATE
+);
+
+CREATE TABLE O_RollCall (
+    roll INT PRIMARY KEY,
+    name VARCHAR(100),
+    date_of_entry DATE
+);
+
+
+-- Inserting into N_RollCall
+INSERT INTO N_RollCall (roll, name, date_of_entry)
+VALUES (101, 'John Doe', '2023-10-01'),
+       (102, 'Jane Doe', '2023-10-01'),
+       (103, 'Alice', '2023-10-01'),
+       (104, 'Bob', '2023-09-15');
+
+-- Inserting into O_RollCall
+INSERT INTO O_RollCall (roll, name, date_of_entry)
+VALUES (105, 'Charlie', '2023-09-15');
+
+
+DELIMITER $$
+
+CREATE PROCEDURE merge_rollcall_data(IN p_date DATE)
+BEGIN
+    -- Declare a cursor to select records from N_RollCall for the provided date
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_roll INT;
+    DECLARE v_name VARCHAR(100);
+    DECLARE v_date_of_entry DATE;
+
+    -- Declare the cursor
+    DECLARE c_n_rollcall CURSOR FOR
+        SELECT roll, name, date_of_entry
+        FROM N_RollCall
+        WHERE date_of_entry = p_date;
+
+    -- Declare the handler for when no more rows are fetched
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Open the cursor
+    OPEN c_n_rollcall;
+
+    -- Loop through the records from the cursor
+    read_loop: LOOP
+        FETCH c_n_rollcall INTO v_roll, v_name, v_date_of_entry;
+
+        -- Exit the loop if no more records are found
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Check if the record exists in O_RollCall, and insert if it doesn't exist
+        IF NOT EXISTS (SELECT 1 FROM O_RollCall WHERE roll = v_roll) THEN
+            INSERT INTO O_RollCall (roll, name, date_of_entry)
+            VALUES (v_roll, v_name, v_date_of_entry);
+        END IF;
+    END LOOP;
+
+    -- Close the cursor
+    CLOSE c_n_rollcall;
+
+    -- Display a message (Note: In MySQL, you use SELECT for output)
+    SELECT 'Merge operation completed successfully.' AS message;
+END$$
+
+DELIMITER ;
+
+
+CALL merge_rollcall_data('2023-10-01');
+
+SELECT * FROM O_RollCall;
+
+----------------------------------------------
+
+17c
+
+CREATE TABLE EMP (
+    e_no INT PRIMARY KEY,
+    d_no INT,
+    Salary DECIMAL(10, 2)
+);
+
+CREATE TABLE dept_salary (
+    d_no INT PRIMARY KEY,
+    Avg_salary DECIMAL(10, 2)
+);
+
+
+INSERT INTO EMP (e_no, d_no, Salary)
+VALUES 
+    (1, 101, 50000),
+    (2, 101, 55000),
+    (3, 102, 60000),
+    (4, 102, 65000),
+    (5, 103, 70000);
+
+
+DELIMITER $$
+
+CREATE PROCEDURE insert_dept_avg_salary(IN p_d_no INT)
+BEGIN
+    -- Declare variables
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_d_no INT;
+    DECLARE v_avg_salary DECIMAL(10, 2);
+    
+    -- Declare a cursor to fetch salary details by department number
+    DECLARE c_emp CURSOR FOR
+        SELECT d_no, AVG(Salary) AS avg_salary
+        FROM EMP
+        WHERE d_no = p_d_no  -- Fetch records for the specific department
+        GROUP BY d_no;
+    
+    -- Declare a handler to manage when no more rows are fetched
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Open the cursor
+    OPEN c_emp;
+
+    -- Loop through the records fetched by the cursor
+    read_loop: LOOP
+        FETCH c_emp INTO v_d_no, v_avg_salary;
+
+        -- Exit the loop if no more records are found
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Check if the department already exists in dept_salary
+        IF NOT EXISTS (SELECT 1 FROM dept_salary WHERE d_no = v_d_no) THEN
+            -- Insert the department's average salary if not already present
+            INSERT INTO dept_salary (d_no, Avg_salary)
+            VALUES (v_d_no, v_avg_salary);
+        END IF;
+    END LOOP;
+
+    -- Close the cursor
+    CLOSE c_emp;
+
+    -- Output a success message (MySQL uses SELECT for this)
+    SELECT 'Department-wise average salary has been inserted successfully.' AS message;
+END$$
+
+DELIMITER ;
+
+
+
+CALL insert_dept_avg_salary(101);
+
+SELECT * FROM dept_salary;
+
+

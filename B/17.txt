@@ -1,0 +1,187 @@
+Problem Statement 17 — JOINS & SUBQUERIES Using MySQL
+⚙️ Step 1: Create and Use Database
+CREATE DATABASE CompanyDB2;
+USE CompanyDB2;
+
+⚙️ Step 2: Create Tables with Referential Integrity
+🧱 Manager Table
+CREATE TABLE Manager (
+  Manager_id INT PRIMARY KEY,
+  Manager_name VARCHAR(50)
+);
+
+🧱 Locations Table
+CREATE TABLE Locations (
+  Location_id INT PRIMARY KEY,
+  Street_address VARCHAR(100),
+  Postal_code VARCHAR(10),
+  City VARCHAR(50),
+  State VARCHAR(50),
+  Country_id VARCHAR(50)
+);
+
+🧱 Departments Table
+CREATE TABLE Departments (
+  Department_id INT PRIMARY KEY,
+  Department_name VARCHAR(50),
+  Manager_id INT,
+  Location_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Location_id) REFERENCES Locations(Location_id)
+);
+
+🧱 Employee Table
+CREATE TABLE Employee (
+  Employee_id INT PRIMARY KEY,
+  First_name VARCHAR(50),
+  Last_name VARCHAR(50),
+  Hire_date DATE,
+  Salary DECIMAL(10,2),
+  Job_title VARCHAR(50),
+  Manager_id INT,
+  Department_id INT,
+  FOREIGN KEY (Manager_id) REFERENCES Manager(Manager_id),
+  FOREIGN KEY (Department_id) REFERENCES Departments(Department_id)
+);
+
+⚙️ Step 3: Insert Sample Data
+Manager
+INSERT INTO Manager VALUES
+(1, 'Jones'),
+(2, 'Smith'),
+(3, 'Anderson'),
+(4, 'Riya');
+
+Locations
+INSERT INTO Locations VALUES
+(101, '123 Tech Park', '411001', 'Pune', 'Maharashtra', 'India'),
+(102, '45 Wall St', '10005', 'New York', 'NY', 'USA'),
+(103, '500 Silicon Ave', '560001', 'Bangalore', 'Karnataka', 'India');
+
+Departments
+INSERT INTO Departments VALUES
+(10, 'IT', 1, 101),
+(20, 'HR', 2, 102),
+(30, 'Finance', 3, 103),
+(40, 'IT Support', 4, 101);
+
+Employees
+INSERT INTO Employee VALUES
+(201, 'Meet', 'Raval', '2015-05-10', 70000, 'Developer', 1, 10),
+(202, 'Riya', 'Patel', '2018-06-15', 55000, 'Tester', 1, 10),
+(203, 'Aarav', 'Shah', '2017-02-18', 35000, 'HR Assistant', 2, 20),
+(204, 'Karan', 'Desai', '2014-03-25', 90000, 'IT Manager', 1, 10),
+(205, 'Tanya', 'Mehta', '2010-01-10', 120000, 'Finance Head', 3, 30),
+(206, 'Priya', 'Kulkarni', '2012-11-20', 60000, 'IT Support', 4, 40),
+(207, 'Raj', 'Nair', '2007-09-12', 80000, 'Manager', 2, 20);
+
+⚙️ Step 4: Queries with Explanations
+🔹 1️⃣ Employees who earn more than average salary and work in IT departments
+SELECT e.First_name, e.Last_name, e.Salary
+FROM Employee e
+JOIN Departments d ON e.Department_id = d.Department_id
+WHERE e.Salary > (SELECT AVG(Salary) FROM Employee)
+  AND d.Department_name LIKE 'IT%';
+
+
+✅ Explanation:
+
+Filters employees with salary above global average.
+
+Restricts only to IT-related departments (IT and IT Support).
+
+✅ Expected Output:
+
+Meet Raval     | 70000
+Karan Desai    | 90000
+Priya Kulkarni | 60000
+
+🔹 2️⃣ Employees earning same salary as minimum salary in all departments
+SELECT First_name, Last_name, Salary
+FROM Employee
+WHERE Salary IN (SELECT MIN(Salary) FROM Employee GROUP BY Department_id);
+
+
+✅ Explanation:
+
+Subquery gets minimum salary of each department.
+
+Outer query checks which employees match those minimum salaries.
+
+✅ Expected Output:
+
+Aarav Shah     | 35000
+Riya Patel     | 55000
+
+🔹 3️⃣ Employees whose salary is above average for their own department
+SELECT e.Employee_id, e.First_name, e.Last_name, e.Salary
+FROM Employee e
+WHERE e.Salary > (
+  SELECT AVG(Salary)
+  FROM Employee
+  WHERE Department_id = e.Department_id
+);
+
+
+✅ Explanation:
+
+Uses correlated subquery — average salary per department.
+
+Compares employee’s salary with their department’s average.
+
+✅ Expected Output:
+
+Meet Raval  | 70000
+Karan Desai | 90000
+Tanya Mehta | 120000
+
+🔹 4️⃣ Display Department Name, Manager Name, and City
+SELECT d.Department_name, m.Manager_name, l.City
+FROM Departments d
+JOIN Manager m ON d.Manager_id = m.Manager_id
+JOIN Locations l ON d.Location_id = l.Location_id;
+
+
+✅ Explanation:
+
+Joins 3 tables → Departments ↔ Manager ↔ Locations.
+
+✅ Expected Output:
+
+IT           | Jones      | Pune
+HR           | Smith      | New York
+Finance      | Anderson   | Bangalore
+IT Support   | Riya       | Pune
+
+🔹 5️⃣ Managers with experience > 15 years
+SELECT e.First_name, e.Last_name, e.Hire_date, e.Salary
+FROM Employee e
+JOIN Departments d ON e.Department_id = d.Department_id
+WHERE e.Job_title LIKE '%Manager%'
+  AND TIMESTAMPDIFF(YEAR, e.Hire_date, CURDATE()) > 15;
+
+
+✅ Explanation:
+
+Uses TIMESTAMPDIFF(YEAR, Hire_date, CURDATE()) to calculate experience.
+
+Filters only employees with job titles containing “Manager”.
+
+✅ Expected Output:
+
+Karan Desai   | 2014-03-25 | 90000
+Raj Nair      | 2007-09-12 | 80000
+Tanya Mehta   | 2010-01-10 | 120000
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is a JOIN?	A JOIN combines rows from multiple tables based on related columns.
+What are types of JOINs?	INNER, LEFT, RIGHT, FULL, CROSS.
+What is a Subquery?	A query nested inside another query.
+What is a Correlated Subquery?	A subquery that depends on a value from the outer query.
+What does AVG() do?	Calculates the average of numeric values.
+How do you calculate years of experience?	TIMESTAMPDIFF(YEAR, Hire_date, CURDATE()).
+What is the use of LIKE 'IT%'?	To match any department starting with “IT”.
+Difference between IN and =?	IN is used for multiple values, = is for a single value.
+Can we use Aggregate Functions in Subqueries?	Yes — AVG(), MIN(), MAX(), etc.
+What is Referential Integrity?	Ensures that relationships between tables remain consistent using primary and foreign keys.

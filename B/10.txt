@@ -1,0 +1,123 @@
+Problem Statement 10 — CRUD (MongoDB)
+⚙️ Step 1: Create Database and Collection
+mongosh
+
+
+Then:
+
+use socialDB
+
+
+Create collection automatically when you insert data:
+
+db.createCollection("Social_Media")
+
+⚙️ Step 2: Insert 20 Documents in Social_Media
+db.Social_Media.insertMany([
+  { User_Id: 1, User_Name: "Meet", No_of_Posts: 230, No_of_Friends: 8, Friends_List: ["Riya", "Karan", "Tanya", "Aarav", "Priya", "Raj", "Simran", "Nikhil"], Interests: ["Coding", "Tech", "Gaming"] },
+  { User_Id: 2, User_Name: "Riya", No_of_Posts: 45, No_of_Friends: 5, Friends_List: ["Meet", "Karan", "Aarav", "Tanya", "Simran"], Interests: ["Music", "Dance"] },
+  { User_Id: 3, User_Name: "Aarav", No_of_Posts: 120, No_of_Friends: 6, Friends_List: ["Meet", "Riya", "Karan", "Tanya", "Neha", "Priya"], Interests: ["Travel", "Food", "Movies"] },
+  { User_Id: 4, User_Name: "Karan", No_of_Posts: 80, No_of_Friends: 4, Friends_List: ["Riya", "Meet", "Priya", "Aarav"], Interests: ["Sports", "Fitness"] },
+  { User_Id: 5, User_Name: "Priya", No_of_Posts: 310, No_of_Friends: 10, Friends_List: ["Meet", "Riya", "Aarav", "Tanya", "Raj", "Karan", "Simran", "Neha", "Nikhil", "Isha"], Interests: ["Fashion", "Food", "Travel"] },
+  { User_Id: 6, User_Name: "Tanya", No_of_Posts: 55, No_of_Friends: 3, Friends_List: ["Priya", "Riya", "Meet"], Interests: ["Drawing", "Reading"] },
+  { User_Id: 7, User_Name: "Raj", No_of_Posts: 400, No_of_Friends: 9, Friends_List: ["Priya", "Meet", "Karan", "Riya", "Aarav", "Neha", "Simran", "Isha", "Nikhil"], Interests: ["Coding", "Movies"] },
+  { User_Id: 8, User_Name: "Simran", No_of_Posts: 110, No_of_Friends: 7, Friends_List: ["Meet", "Riya", "Priya", "Raj", "Karan", "Aarav", "Tanya"], Interests: ["Music", "Dance", "Travel"] },
+  { User_Id: 9, User_Name: "Neha", No_of_Posts: 95, No_of_Friends: 5, Friends_List: ["Priya", "Raj", "Riya", "Aarav", "Tanya"], Interests: ["Food", "Movies"] },
+  { User_Id: 10, User_Name: "Nikhil", No_of_Posts: 200, No_of_Friends: 6, Friends_List: ["Priya", "Meet", "Raj", "Aarav", "Riya", "Karan"], Interests: ["Coding", "Photography"] },
+  { User_Id: 11, User_Name: "Isha", No_of_Posts: 130, No_of_Friends: 8, Friends_List: ["Priya", "Raj", "Neha", "Simran", "Riya", "Karan", "Tanya", "Aarav"], Interests: ["Dance", "Travel", "Reading"] },
+  { User_Id: 12, User_Name: "Ankit", No_of_Posts: 15, No_of_Friends: 2, Friends_List: ["Riya", "Meet"], Interests: ["Gaming", "Movies"] },
+  { User_Id: 13, User_Name: "Rahul", No_of_Posts: 180, No_of_Friends: 7, Friends_List: ["Riya", "Priya", "Meet", "Karan", "Neha", "Simran", "Tanya"], Interests: ["Sports", "Music"] },
+  { User_Id: 14, User_Name: "Sneha", No_of_Posts: 75, No_of_Friends: 4, Friends_List: ["Priya", "Simran", "Meet", "Aarav"], Interests: ["Reading", "Food"] },
+  { User_Id: 15, User_Name: "Dev", No_of_Posts: 210, No_of_Friends: 6, Friends_List: ["Priya", "Karan", "Meet", "Riya", "Aarav", "Tanya"], Interests: ["Coding", "AI"] },
+  { User_Id: 16, User_Name: "Manav", No_of_Posts: 35, No_of_Friends: 3, Friends_List: ["Riya", "Neha", "Priya"], Interests: ["Photography"] },
+  { User_Id: 17, User_Name: "Ishaan", No_of_Posts: 145, No_of_Friends: 5, Friends_List: ["Riya", "Priya", "Aarav", "Simran", "Tanya"], Interests: ["Music", "Movies"] },
+  { User_Id: 18, User_Name: "Nisha", No_of_Posts: 60, No_of_Friends: 2, Friends_List: ["Neha", "Riya"], Interests: ["Travel", "Cooking"] },
+  { User_Id: 19, User_Name: "Aditya", No_of_Posts: 280, No_of_Friends: 9, Friends_List: ["Priya", "Riya", "Raj", "Neha", "Simran", "Aarav", "Meet", "Tanya", "Nikhil"], Interests: ["Coding", "Tech", "Fitness"] },
+  { User_Id: 20, User_Name: "Kabir", No_of_Posts: 150, No_of_Friends: 5, Friends_List: ["Priya", "Riya", "Karan", "Aarav", "Simran"], Interests: ["Travel", "Gaming"] }
+])
+
+
+✅ Check data:
+
+db.Social_Media.find().pretty()
+
+⚙️ Step 3: MongoDB Queries
+🔹 1️⃣ List All Users from the Collection in a Formatted Manner
+db.Social_Media.find().pretty()
+
+
+✅ Explanation:
+Displays all documents (users) neatly formatted with indentation.
+
+🔹 2️⃣ Find All Users Having Number of Posts Greater than 100
+db.Social_Media.find(
+  { No_of_Posts: { $gt: 100 } },
+  { User_Id: 1, User_Name: 1, No_of_Posts: 1, _id: 0 }
+)
+
+
+✅ Explanation:
+
+$gt → greater than operator
+
+Displays users with post count > 100.
+
+🔹 3️⃣ List the User Names and Their Respective Friends_List
+db.Social_Media.find(
+  {},
+  { User_Name: 1, Friends_List: 1, _id: 0 }
+)
+
+
+✅ Explanation:
+Projection { User_Name:1, Friends_List:1 } displays only selected fields.
+
+🔹 4️⃣ Display the User Ids and Friends_List of Users Who Have More Than 5 Friends
+db.Social_Media.find(
+  { No_of_Friends: { $gt: 5 } },
+  { User_Id: 1, Friends_List: 1, No_of_Friends: 1, _id: 0 }
+)
+
+
+✅ Explanation:
+Shows users having more than 5 friends.
+
+🔹 5️⃣ Display All Users with No_of_Posts in Descending Order
+db.Social_Media.find(
+  {},
+  { User_Id: 1, User_Name: 1, No_of_Posts: 1, _id: 0 }
+).sort({ No_of_Posts: -1 })
+
+
+✅ Explanation:
+
+.sort({ field: -1 }) → sorts descending
+
+.sort({ field: 1 }) → ascending
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is CRUD?	CRUD stands for Create, Read, Update, Delete — basic database operations.
+What is a Document in MongoDB?	A record stored in BSON (Binary JSON) format.
+What is a Collection?	A group of documents — similar to a table in RDBMS.
+What is $gt in MongoDB?	It means “greater than” — used in queries for numeric comparison.
+What is Projection in MongoDB?	Selecting only required fields to display using { field: 1, _id: 0 }.
+What is Sorting in MongoDB?	Ordering query results using .sort({ field: 1 or -1 }).
+How are Arrays stored in MongoDB?	Arrays can hold multiple values inside a document field.
+What does .pretty() do?	Displays documents in a readable, formatted structure.
+Difference between find() and findOne()?	find() returns all matching documents; findOne() returns only the first.
+What is NoSQL?	A non-relational database model that stores data in document or key-value form, not tables.
+⚡ Linux Terminal Quick Steps
+mongosh
+use socialDB
+db.Social_Media.insertMany([...])   // insert 20 records
+db.Social_Media.find().pretty()     // check data
+// Run all queries 1–5 one by one
+
+✅ Quick Summary Table
+Task	Command	Concept Used
+List All Users	db.Social_Media.find().pretty()	Display All Docs
+Posts > 100	$gt Operator	Comparison Query
+Names & Friends_List	Projection { field: 1 }	Field Selection
+More than 5 Friends	$gt on No_of_Friends	Conditional Filter
+Sort by Posts Desc	.sort({ No_of_Posts: -1 })	Sorting

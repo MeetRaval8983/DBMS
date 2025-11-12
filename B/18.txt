@@ -1,0 +1,195 @@
+Problem Statement 18 — Procedures / Functions (PL/SQL)
+⚙️ Step 1: Create Required Tables
+CREATE TABLE Account (
+  Account_No INT PRIMARY KEY,
+  Cust_Name VARCHAR(50),
+  Balance NUMBER(10,2),
+  NoOfYears NUMBER(5)
+);
+
+CREATE TABLE Earned_Interest (
+  Account_No INT,
+  Interest_Amt NUMBER(10,2)
+);
+
+⚙️ Step 2: Insert Sample Data
+INSERT INTO Account VALUES (101, 'Meet', 45000, 3);
+INSERT INTO Account VALUES (102, 'Riya', 60000, 4);
+INSERT INTO Account VALUES (103, 'Aarav', 75000, 2);
+INSERT INTO Account VALUES (104, 'Tanya', 50000, 5);
+INSERT INTO Account VALUES (105, 'Karan', 90000, 3);
+COMMIT;
+
+
+✅ Verify:
+
+SELECT * FROM Account;
+
+🧩 1️⃣ Stored Procedure — Calculate and Store Simple Interest
+🔸 Requirement:
+
+Take input Account_No and Interest Rate, calculate Simple Interest
+Formula:
+
+Interest_Amt = (Balance * Rate * NoOfYears) / 100
+
+
+Store result in Earned_Interest table and display all details.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE Calculate_Interest (
+  p_Account_No IN Account.Account_No%TYPE,
+  p_Rate IN NUMBER
+)
+IS
+  v_Balance Account.Balance%TYPE;
+  v_NoOfYears Account.NoOfYears%TYPE;
+  v_Interest NUMBER(10,2);
+BEGIN
+  -- Fetch balance and years for given account
+  SELECT Balance, NoOfYears INTO v_Balance, v_NoOfYears
+  FROM Account
+  WHERE Account_No = p_Account_No;
+
+  -- Calculate Simple Interest
+  v_Interest := (v_Balance * p_Rate * v_NoOfYears) / 100;
+
+  -- Insert result into Earned_Interest table
+  INSERT INTO Earned_Interest VALUES (p_Account_No, v_Interest);
+  COMMIT;
+
+  DBMS_OUTPUT.PUT_LINE('✅ Interest Calculated and Stored Successfully!');
+  DBMS_OUTPUT.PUT_LINE('Account_No: ' || p_Account_No || 
+                       ' | Interest: ' || v_Interest);
+
+  -- Display all Earned_Interest records
+  DBMS_OUTPUT.PUT_LINE(CHR(10) || '📜 Earned_Interest Table:');
+  FOR rec IN (SELECT * FROM Earned_Interest) LOOP
+    DBMS_OUTPUT.PUT_LINE('Account_No: ' || rec.Account_No ||
+                         ' | Interest_Amt: ' || rec.Interest_Amt);
+  END LOOP;
+
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('❌ Account not found!');
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Error: ' || SQLERRM);
+END;
+/
+
+🔸 Execution:
+EXEC Calculate_Interest(103, 5);
+
+
+✅ Expected Output:
+
+✅ Interest Calculated and Stored Successfully!
+Account_No: 103 | Interest: 7500.00
+
+📜 Earned_Interest Table:
+Account_No: 103 | Interest_Amt: 7500
+
+
+✅ Explanation:
+
+Fetches balance and duration for the given account.
+
+Computes Simple Interest = (Balance × Rate × Years) / 100.
+
+Inserts result into Earned_Interest table.
+
+Displays all data from Earned_Interest.
+
+🧩 2️⃣ Function — Display Accounts with Balance > 50,000
+🔸 Requirement:
+
+Create a function to display (via DBMS_OUTPUT) all account records where balance > 50,000.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE FUNCTION Show_High_Balance_Accounts
+RETURN NUMBER
+IS
+  v_count NUMBER := 0;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('📜 Accounts with Balance > 50,000:');
+
+  FOR rec IN (SELECT * FROM Account WHERE Balance > 50000) LOOP
+    DBMS_OUTPUT.PUT_LINE('Account_No: ' || rec.Account_No ||
+                         ' | Name: ' || rec.Cust_Name ||
+                         ' | Balance: ' || rec.Balance ||
+                         ' | Years: ' || rec.NoOfYears);
+    v_count := v_count + 1;
+  END LOOP;
+
+  RETURN v_count;
+END;
+/
+
+🔸 Execution:
+DECLARE
+  v_total NUMBER;
+BEGIN
+  v_total := Show_High_Balance_Accounts;
+  DBMS_OUTPUT.PUT_LINE(CHR(10) || 'Total High Balance Accounts: ' || v_total);
+END;
+/
+
+
+✅ Expected Output:
+
+📜 Accounts with Balance > 50,000:
+Account_No: 102 | Name: Riya  | Balance: 60000 | Years: 4
+Account_No: 103 | Name: Aarav | Balance: 75000 | Years: 2
+Account_No: 105 | Name: Karan | Balance: 90000 | Years: 3
+
+Total High Balance Accounts: 3
+
+
+✅ Explanation:
+
+Function iterates using cursor FOR loop through all high-balance customers.
+
+Prints details and returns total count.
+
+Uses RETURN value to display count after function call.
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is a Stored Procedure?	A precompiled PL/SQL block that performs a specific task when executed.
+What is a Function?	A PL/SQL subprogram that returns a single value.
+Difference between Procedure and Function?	Function must return a value; Procedure may or may not.
+What are IN, OUT, and INOUT parameters?	IN – input only, OUT – output only, INOUT – both input and output.
+Can a Function have DML statements?	Yes, but it’s generally used for computation and returning results.
+What is Simple Interest formula?	(Principal × Rate × Time) ÷ 100
+How do you call a Procedure?	EXEC ProcedureName(parameters);
+How do you call a Function?	Inside SQL or PL/SQL using variable := FunctionName();
+What is %TYPE used for?	To declare a variable of the same datatype as a table column.
+What is the use of DBMS_OUTPUT.PUT_LINE?	To display output on screen in PL/SQL blocks.
+⚡ Linux Terminal Flow
+sqlplus / as sysdba
+SET SERVEROUTPUT ON;
+
+-- Create tables
+-- Insert data
+-- Create and run procedure
+EXEC Calculate_Interest(103, 5);
+
+-- Create and run function
+DECLARE
+  v_total NUMBER;
+BEGIN
+  v_total := Show_High_Balance_Accounts;
+  DBMS_OUTPUT.PUT_LINE('Total: ' || v_total);
+END;
+/
+
+✅ Quick Summary Table
+Task	Code Type	Purpose
+Calculate & store simple interest	Procedure	DML + logic + input parameters
+Display accounts with balance > 50k	Function	Loop + output + return count
+Formula used	Interest = (Balance * Rate * Years) / 100	Simple Interest
+Display results	DBMS_OUTPUT.PUT_LINE	Console output

@@ -1,0 +1,199 @@
+PART 1: 🗄️ MySQL / SQL / PL-SQL on Linux
+⚙️ Step 1: Start MySQL Service
+
+In the terminal:
+
+sudo systemctl start mysql
+
+
+✅ Check if running:
+
+sudo systemctl status mysql
+
+
+You should see “active (running)”.
+
+⚙️ Step 2: Log in to MySQL
+mysql -u root -p
+
+
+Enter your MySQL password (default might be empty or “root”).
+
+✅ You’ll now see:
+
+mysql>
+
+
+This means you’re inside the MySQL shell.
+
+⚙️ Step 3: Start SQL or PL/SQL Commands
+
+You can type queries directly here, one by one:
+
+Example:
+
+CREATE DATABASE collegeDB;
+USE collegeDB;
+CREATE TABLE student (id INT, name VARCHAR(50));
+INSERT INTO student VALUES (1, 'Meet');
+SELECT * FROM student;
+
+⚙️ Step 4: Run .sql Files (if saved)
+
+If your queries are saved in a file, e.g.:
+
+/home/meet/Documents/practical.sql
+
+
+Run it directly:
+
+mysql -u root -p < /home/meet/Documents/practical.sql
+
+
+✅ Useful when your teacher provides a file or you’ve saved all queries before exam.
+
+⚙️ Step 5: For PL/SQL (in Oracle SQL*Plus)
+
+If your lab uses Oracle (SQL*Plus) for triggers/functions/procedures (common in DBMS practicals):
+
+Start SQL*Plus:
+
+sqlplus / as sysdba
+
+
+Then:
+
+SET SERVEROUTPUT ON;
+-- Now you can write your PL/SQL blocks:
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Hello, Meet!');
+END;
+/
+
+
+✅ The / at the end runs the block.
+
+⚙️ Step 6: Exit MySQL or SQL*Plus
+exit;
+
+
+or
+
+quit;
+
+🧩 PART 2: 🍃 MongoDB on Linux
+⚙️ Step 1: Start MongoDB Service
+sudo systemctl start mongod
+
+
+✅ Check status:
+
+sudo systemctl status mongod
+
+
+You should see:
+
+active (running)
+
+⚙️ Step 2: Enter Mongo Shell
+mongosh
+
+
+✅ You’ll see:
+
+test>
+
+
+This means MongoDB shell is active.
+
+⚙️ Step 3: Use (or Create) Database
+use collegeDB
+
+
+If it doesn’t exist, it will be created automatically.
+
+⚙️ Step 4: Create Collection & Insert Documents
+
+Example:
+
+db.Student.insertMany([
+  { roll_no: 1, name: "Meet", class: "TE", dept: "CSE", marks: 88 },
+  { roll_no: 2, name: "Riya", class: "TE", dept: "IT", marks: 76 }
+]);
+
+
+✅ To view:
+
+db.Student.find().pretty();
+
+⚙️ Step 5: Run Aggregation Queries
+db.Student.aggregate([
+  { $group: { _id: "$dept", avgMarks: { $avg: "$marks" } } }
+]);
+
+⚙️ Step 6: Create and Drop Indexes
+db.Student.createIndex({ roll_no: 1 });
+db.Student.getIndexes();
+db.Student.dropIndex("roll_no_1");
+
+⚙️ Step 7: Exit MongoDB
+exit
+
+🧠 Quick Command Summary (Linux Practical Checklist)
+Action	Command
+Start MySQL	sudo systemctl start mysql
+Open MySQL	mysql -u root -p
+Start Oracle (PL/SQL)	sqlplus / as sysdba
+Run SQL file	mysql -u root -p < filename.sql
+Start MongoDB	sudo systemctl start mongod
+Open Mongo Shell	mongosh
+Use database	use dbname
+View collections	show collections
+View databases	show dbs
+Exit SQL/Mongo	exit
+🧩 Example — How You’ll Work in Exam
+🔸 For MySQL Practical:
+sudo systemctl start mysql
+mysql -u root -p
+
+USE bankDB;
+
+-- Write queries here
+CREATE TABLE Customer (...);
+INSERT INTO Customer VALUES (...);
+SELECT * FROM Customer;
+
+🔸 For MongoDB Practical:
+sudo systemctl start mongod
+mongosh
+
+use movieDB;
+db.Movies_Data.insertMany([...]);
+db.Movies_Data.aggregate([...]);
+db.Movies_Data.createIndex({...});
+
+⚙️ Optional — To Keep Both Running
+
+If your practical includes both SQL and MongoDB:
+
+Open two separate terminals:
+
+Terminal 1 → for MySQL (mysql -u root -p)
+
+Terminal 2 → for Mongo (mongosh)
+
+✅ That way, you can quickly switch between both environments.
+
+✅ Practical Tip
+
+During the exam:
+
+Always start both services first (mysql, mongod)
+
+Always use ; at the end of SQL statements
+
+Do NOT use ; in MongoDB (it’s optional but fine)
+
+In Oracle PL/SQL, every block must end with /
+
+If something doesn’t run, check which terminal (SQL or Mongo) you’re typing into — many students mix them up!

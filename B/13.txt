@@ -1,0 +1,167 @@
+Problem Statement 13 — MapReduce in MongoDB
+⚙️ Step 1: Create Database and Collection
+mongosh
+
+
+Then:
+
+use studentDB
+
+
+Create collection automatically while inserting:
+
+db.Student.insertMany([
+  { roll_no: 1, name: "Meet", class: "TE", dept: "CSE", aggregate_marks: 88 },
+  { roll_no: 2, name: "Riya", class: "TE", dept: "IT", aggregate_marks: 75 },
+  { roll_no: 3, name: "Karan", class: "TE", dept: "CSE", aggregate_marks: 92 },
+  { roll_no: 4, name: "Aarav", class: "SE", dept: "IT", aggregate_marks: 80 },
+  { roll_no: 5, name: "Priya", class: "SE", dept: "CSE", aggregate_marks: 95 },
+  { roll_no: 6, name: "Tanya", class: "BE", dept: "CSE", aggregate_marks: 84 },
+  { roll_no: 7, name: "Raj", class: "BE", dept: "IT", aggregate_marks: 89 },
+  { roll_no: 8, name: "Neha", class: "BE", dept: "ENTC", aggregate_marks: 78 },
+  { roll_no: 9, name: "Aditya", class: "TE", dept: "ENTC", aggregate_marks: 66 },
+  { roll_no: 10, name: "Simran", class: "SE", dept: "CSE", aggregate_marks: 87 }
+])
+
+
+✅ Check:
+
+db.Student.find().pretty()
+
+⚙️ Step 2: MapReduce 1 — Total Marks of TE Class Students Department-wise
+🔸 Map Function
+var map1 = function() {
+  if (this.class === "TE") {
+    emit(this.dept, this.aggregate_marks);
+  }
+};
+
+🔸 Reduce Function
+var reduce1 = function(dept, marks) {
+  return Array.sum(marks);
+};
+
+🔸 Execute MapReduce
+db.Student.mapReduce(
+  map1,
+  reduce1,
+  { out: "TotalMarks_TE" }
+);
+
+🔸 View Output
+db.TotalMarks_TE.find().pretty()
+
+
+✅ Expected Output:
+
+{ "_id": "CSE", "value": 180 }
+{ "_id": "ENTC", "value": 66 }
+{ "_id": "IT", "value": 75 }
+
+
+✅ Explanation:
+
+Filters only TE class students.
+
+Groups by department (dept).
+
+Uses Array.sum() to total marks.
+
+⚙️ Step 3: MapReduce 2 — Highest Marks of SE Class Students Department-wise
+🔸 Map Function
+var map2 = function() {
+  if (this.class === "SE") {
+    emit(this.dept, this.aggregate_marks);
+  }
+};
+
+🔸 Reduce Function
+var reduce2 = function(dept, marks) {
+  return Math.max.apply(Math, marks);
+};
+
+🔸 Execute MapReduce
+db.Student.mapReduce(
+  map2,
+  reduce2,
+  { out: "HighestMarks_SE" }
+);
+
+🔸 View Output
+db.HighestMarks_SE.find().pretty()
+
+
+✅ Expected Output:
+
+{ "_id": "CSE", "value": 95 }
+{ "_id": "IT", "value": 80 }
+
+
+✅ Explanation:
+
+Filters SE class students.
+
+Math.max.apply() finds the maximum marks per department.
+
+⚙️ Step 4: MapReduce 3 — Average Marks of BE Class Students Department-wise
+🔸 Map Function
+var map3 = function() {
+  if (this.class === "BE") {
+    emit(this.dept, { total: this.aggregate_marks, count: 1 });
+  }
+};
+
+🔸 Reduce Function
+var reduce3 = function(dept, values) {
+  var sum = 0;
+  var count = 0;
+  values.forEach(function(v) {
+    sum += v.total;
+    count += v.count;
+  });
+  return { total: sum, count: count };
+};
+
+🔸 Finalize Function (to calculate average)
+var finalize3 = function(dept, reducedValue) {
+  return reducedValue.total / reducedValue.count;
+};
+
+🔸 Execute MapReduce
+db.Student.mapReduce(
+  map3,
+  reduce3,
+  { out: "AverageMarks_BE", finalize: finalize3 }
+);
+
+🔸 View Output
+db.AverageMarks_BE.find().pretty()
+
+
+✅ Expected Output:
+
+{ "_id": "CSE", "value": 84 }
+{ "_id": "ENTC", "value": 78 }
+{ "_id": "IT", "value": 89 }
+
+
+✅ Explanation:
+
+map3 emits total + count for each BE student.
+
+reduce3 sums totals and counts.
+
+finalize3 computes the average per department.
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is MapReduce in MongoDB?	It’s a JavaScript-based data processing framework for aggregation — uses map() and reduce().
+What does emit() do?	Outputs a key–value pair from the map function.
+What is the purpose of the Reduce function?	To combine all values with the same key into a single result.
+What is Array.sum() used for?	To calculate the sum of all numeric values in an array.
+How do you find maximum in Reduce?	Using Math.max.apply(Math, values).
+What is the finalize function?	A post-processing function used to refine or compute the final output (like average).
+Why use MapReduce instead of Aggregation?	MapReduce allows more complex, custom logic using JavaScript functions.
+What are the outputs of MapReduce stored in?	A new collection (defined in the out parameter).
+What are the input and output types of MapReduce?	Both are key–value pairs.
+Can we perform filtering in the Map function?	Yes, by using if conditions before emit().

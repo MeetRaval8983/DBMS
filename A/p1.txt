@@ -1,0 +1,111 @@
+Step 1: Check or Install MySQL/MariaDB
+🔹 For Ubuntu/Debian-based systems:
+sudo apt update
+sudo apt install mysql-server -y
+🔹 For RedHat/Fedora-based systems:
+sudo dnf install mysql-server -y
+Then start the MySQL service:
+sudo systemctl start mysql
+sudo systemctl enable mysql
+________________________________________
+🧑‍💻 Step 2: Open MySQL Shell
+sudo mysql -u root -p
+(Enter your MySQL password if prompted)
+________________________________________
+🧱 Step 3: Create Database and Use It
+CREATE DATABASE company;
+USE company;
+________________________________________
+🧾 Step 4: Create Tables
+CREATE TABLE dept (
+    deptno INT PRIMARY KEY,
+    deptname VARCHAR(30),
+    location VARCHAR(30)
+);
+
+CREATE TABLE emp (
+    eno INT PRIMARY KEY,
+    ename VARCHAR(30),
+    job VARCHAR(20),
+    hiredate DATE,
+    salary DECIMAL(10,2),
+    commission DECIMAL(10,2),
+    deptno INT,
+    FOREIGN KEY (deptno) REFERENCES dept(deptno)
+);
+________________________________________
+🧩 Step 5: Insert Sample Data (You can expand this later)
+INSERT INTO dept VALUES
+(10, 'Accounts', 'Pune'),
+(20, 'Sales', 'Mumbai'),
+(30, 'Dev', 'Bangalore');
+
+INSERT INTO emp VALUES
+(101, 'Isha', 'Salesman', '1981-08-20', 3000, 200, 20),
+(102, 'Ravi', 'Manager', '1982-03-15', 4000, NULL, 10),
+(103, 'Irfan', 'Clerk', '1981-09-25', 2000, NULL, 30),
+(104, 'Neha', 'Salesman', '1983-01-11', 3500, 150, 20),
+(105, 'Meera', 'Developer', '1980-12-10', 2500, NULL, 30);
+________________________________________
+🧮 Step 6: Execute Queries
+You can now copy-paste each query below one by one into your MySQL shell:
+1️⃣ Max salary of Salesman
+SELECT MAX(salary) AS Max_Salary_Salesman
+FROM emp
+WHERE job = 'Salesman';
+2️⃣ Employees whose name starts with ‘I’
+SELECT ename
+FROM emp
+WHERE ename LIKE 'I%';
+3️⃣ Employees who joined before 30-Sept-81
+SELECT *
+FROM emp
+WHERE hiredate < '1981-09-30';
+4️⃣ Employees ordered by salary descending
+SELECT *
+FROM emp
+ORDER BY salary DESC;
+5️⃣ Number of employees & average salary in dept 20
+SELECT COUNT(*) AS No_of_Emp,
+       AVG(salary) AS Avg_Salary
+FROM emp
+WHERE deptno = 20;
+6️⃣ Avg and min salary hiredate-wise for dept 10
+SELECT hiredate,
+       AVG(salary) AS Avg_Salary,
+       MIN(salary) AS Min_Salary
+FROM emp
+WHERE deptno = 10
+GROUP BY hiredate;
+7️⃣ Employee name and department
+SELECT e.ename, d.deptname
+FROM emp e
+JOIN dept d ON e.deptno = d.deptno;
+8️⃣ Total salary paid to each department
+SELECT d.deptname, SUM(e.salary) AS Total_Salary
+FROM emp e
+JOIN dept d ON e.deptno = d.deptno
+GROUP BY d.deptname;
+9️⃣ Employees working in ‘Dev’ department
+SELECT e.*
+FROM emp e
+JOIN dept d ON e.deptno = d.deptno
+WHERE d.deptname = 'Dev';
+🔟 Increase salary of all employees in dept 10 by 5%
+UPDATE emp
+SET salary = salary * 1.05
+WHERE deptno = 10;
+________________________________________
+🧹 Step 7: Verify
+To confirm the update:
+SELECT * FROM emp WHERE deptno = 10;
+________________________________________
+🧠 Bonus Tips for Linux MySQL Usage:
+•	Show all databases:
+•	SHOW DATABASES;
+•	Show all tables:
+•	SHOW TABLES;
+•	View table structure:
+•	DESC emp;
+•	Exit MySQL:
+EXIT;

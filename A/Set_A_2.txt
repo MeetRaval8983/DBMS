@@ -1,0 +1,121 @@
+-- Creating the Employee Table
+CREATE TABLE Employee (
+    empname VARCHAR(50) PRIMARY KEY,
+    street VARCHAR(50),
+    city VARCHAR(50)
+);
+
+-- Creating the Company Table
+CREATE TABLE Company (
+    compname VARCHAR(50) PRIMARY KEY,
+    city VARCHAR(50)
+);
+
+-- Creating the Works Table
+CREATE TABLE Works (
+    empname VARCHAR(50),
+    compname VARCHAR(50),
+    salary DECIMAL(10,2),
+    FOREIGN KEY (empname) REFERENCES Employee(empname),
+    FOREIGN KEY (compname) REFERENCES Company(compname)
+);
+
+-- Creating the Manages Table
+CREATE TABLE Manages (
+    empname VARCHAR(50),
+    managername VARCHAR(50),
+    FOREIGN KEY (empname) REFERENCES Employee(empname),
+    FOREIGN KEY (managername) REFERENCES Employee(empname)
+);
+
+-- Inserting Data into Company Table
+INSERT INTO Company (compname, city) VALUES
+('First Bank Corporation', 'Pune'),
+('Small Bank Corporation', 'Delhi'),
+('Tech Solutions', 'Mumbai'),
+('DataWorks', 'Pune');
+
+-- Inserting Data into Employee Table
+INSERT INTO Employee (empname, street, city) VALUES
+('Anil', 'MG Road', 'Pune'),
+('Sunita', 'Park Street', 'Delhi'),
+('Ravi', 'Main Street', 'Pune'),
+('Neha', 'Station Road', 'Mumbai'),
+('Kiran', 'Baner Road', 'Pune'),
+('Isha', 'Connaught Place', 'Delhi');
+
+-- Inserting Data into Works Table
+INSERT INTO Works (empname, compname, salary) VALUES
+('Anil', 'First Bank Corporation', 12000.00),
+('Sunita', 'Small Bank Corporation', 9000.00),
+('Ravi', 'First Bank Corporation', 15000.00),
+('Neha', 'Tech Solutions', 11000.00),
+('Kiran', 'DataWorks', 13000.00),
+('Isha', 'Small Bank Corporation', 9500.00);
+
+-- Inserting Data into Manages Table
+INSERT INTO Manages (empname, managername) VALUES
+('Anil', 'Ravi'),
+('Sunita', 'Isha'),
+('Ravi', 'Neha'),
+('Neha', 'Kiran'),
+('Kiran', 'Ravi'),
+('Isha', 'Sunita');
+
+-------------------------------------------------------------
+Step 3: Solve Queries
+-------------------------------------------------------------
+
+-- 1. Find the names of all employees who work for First Bank Corporation.
+SELECT empname 
+FROM Works 
+WHERE compname = 'First Bank Corporation';
+
+-- 2. Find all employees who do not work for First Bank Corporation.
+SELECT empname 
+FROM Works 
+WHERE compname <> 'First Bank Corporation';
+
+-- 3. Find the company that has most employees.
+SELECT compname, COUNT(empname) AS Total_Employees 
+FROM Works 
+GROUP BY compname 
+ORDER BY Total_Employees DESC 
+LIMIT 1;
+
+-- 4. Find all companies located in every city in which Small Bank Corporation is located.
+SELECT compname 
+FROM Company 
+WHERE city IN (SELECT city FROM Company WHERE compname = 'Small Bank Corporation');
+
+-- 5. Find details of employee having salary greater than 10,000.
+SELECT Employee.* 
+FROM Employee, Works 
+WHERE Employee.empname = Works.empname 
+AND Works.salary > 10000;
+
+-- 6. Update salary of all employees who work for First Bank Corporation by 10%.
+UPDATE Works 
+SET salary = salary + (salary * 0.10) 
+WHERE compname = 'First Bank Corporation';
+
+-- 7. Find employee and their managers.
+SELECT empname, managername 
+FROM Manages;
+
+-- 8. Find the names, street and cities of all employees who work for First Bank Corporation and earn more than 10,000.
+SELECT Employee.empname, Employee.street, Employee.city 
+FROM Employee, Works 
+WHERE Employee.empname = Works.empname 
+AND Works.compname = 'First Bank Corporation' 
+AND Works.salary > 10000;
+
+-- 9. Find those companies whose employees earn a higher salary, on average, than the average salary at First Bank Corporation.
+SELECT compname 
+FROM Works 
+GROUP BY compname 
+HAVING AVG(salary) > (
+    SELECT AVG(salary) 
+    FROM Works 
+    WHERE compname = 'First Bank Corporation'
+);

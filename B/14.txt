@@ -1,0 +1,173 @@
+Problem Statement 14 — DML Using MySQL
+⚙️ Step 0: Create Database
+CREATE DATABASE BankDB3;
+USE BankDB3;
+
+⚙️ Step 1: Create Tables
+🧱 Customer Table
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Cust_Address VARCHAR(100),
+  Phone_no BIGINT,
+  Email_Address VARCHAR(50),
+  Age INT
+);
+
+🧱 Branch Table
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(50),
+  Address VARCHAR(100)
+);
+
+🧱 Account Table
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(30),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+⚙️ Step 2: Insert Sample Data
+Customer
+INSERT INTO Customer VALUES
+(101, 'Meet', 'Karad', 9876543210, 'meet@gmail.com', 21),
+(102, 'Riya', 'Pune', 9823456789, 'riya@gmail.com', 40),
+(103, 'Aarav', 'Sangli', 9934567890, 'aarav@gmail.com', 29),
+(104, 'Tanya', 'Pune', 9845678901, 'tanya@gmail.com', 45),
+(105, 'Priya', 'Kolhapur', 9123456789, 'priya@gmail.com', 36),
+(106, 'Ankit', 'Pune', 9988776655, 'ankit@gmail.com', 25);
+
+Branch
+INSERT INTO Branch VALUES
+(1, 'Karad Branch', 'Karad'),
+(2, 'Pune Branch', 'Pune'),
+(3, 'Sangli Branch', 'Sangli');
+
+Account
+INSERT INTO Account VALUES
+(201, 1, 101, '2020-08-16', 'Saving Account', 40000.00),
+(202, 2, 102, '2019-01-10', 'Current Account', 85000.00),
+(203, 3, 103, '2018-02-16', 'Saving Account', 15000.00),
+(204, 2, 104, '2021-03-05', 'Saving Account', 60000.00),
+(205, 1, 105, '2020-02-19', 'Saving Account', 22000.00),
+(206, 2, 106, '2022-06-15', 'Saving Account', 18000.00);
+
+⚙️ Step 3: Solve the Queries
+🔹 1️⃣ Modify Size of Column “Email_Address” to 20
+ALTER TABLE Customer MODIFY Email_Address VARCHAR(20);
+
+
+✅ Explanation:
+MODIFY changes column datatype or size.
+
+🔹 2️⃣ Change Column “Email_Address” to NOT NULL
+ALTER TABLE Customer MODIFY Email_Address VARCHAR(20) NOT NULL;
+
+
+✅ Explanation:
+Adds a NOT NULL constraint — every customer must have an email.
+
+🔹 3️⃣ Display Total Customers with Balance > 50,000 Rs.
+SELECT COUNT(DISTINCT c.CustID) AS Total_Customers
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance > 50000;
+
+
+✅ Output Example:
+
+Total_Customers
+---------------
+2
+
+
+✅ Explanation:
+COUNT(DISTINCT CustID) ensures each customer counted once.
+
+🔹 4️⃣ Display Average Balance for Account Type = "Saving Account"
+SELECT AVG(Balance) AS Average_Saving_Balance
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+
+✅ Output Example:
+
+Average_Saving_Balance
+-----------------------
+31000.00
+
+
+✅ Explanation:
+Uses aggregate function AVG() to find average of balances with filter.
+
+🔹 5️⃣ Display Customer Details Living in Pune OR Name Starting with ‘A’
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune' OR Name LIKE 'A%';
+
+
+✅ Output Example:
+Shows all customers who live in Pune or have names like Aarav, Ankit, etc.
+
+✅ Explanation:
+
+LIKE 'A%' → Names starting with letter ‘A’
+
+Logical OR combines both conditions.
+
+🔹 6️⃣ Create Table Saving_Account Using Account Table
+CREATE TABLE Saving_Account AS
+SELECT Account_no, Branch_ID, CustID, date_open, Balance
+FROM Account
+WHERE Account_type = 'Saving Account';
+
+
+✅ Check:
+
+SELECT * FROM Saving_Account;
+
+
+✅ Explanation:
+Copies data structure and filtered data into a new table.
+
+🔹 7️⃣ Display Customer Details Age-wise with Balance ≥ 20,000 Rs
+SELECT c.CustID, c.Name, c.Age, a.Balance
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance >= 20000
+ORDER BY c.Age ASC;
+
+
+✅ Output Example:
+
+CustID | Name  | Age | Balance
+-------+-------+-----+---------
+101    | Meet  | 21  | 40000
+106    | Ankit | 25  | 18000
+103    | Aarav | 29  | 15000
+105    | Priya | 36  | 22000
+102    | Riya  | 40  | 85000
+104    | Tanya | 45  | 60000
+
+
+✅ Explanation:
+Shows age-wise customer details who maintain minimum ₹20,000 balance.
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is DML?	Data Manipulation Language — used for data modification (INSERT, UPDATE, DELETE, SELECT).
+What is DDL?	Data Definition Language — used for structure modification (CREATE, ALTER, DROP).
+What is the difference between DDL and DML?	DDL changes table structure; DML changes table data.
+What does ALTER TABLE MODIFY do?	Modifies column size, datatype, or constraints.
+What is a Derived Table?	A new table created from another using CREATE TABLE ... AS SELECT.
+What is LIKE 'A%' used for?	To filter names starting with the letter 'A'.
+What is an Aggregate Function?	Functions like COUNT(), AVG(), SUM(), MIN(), MAX().
+What is Referential Integrity?	Ensures relationships between tables remain consistent using foreign keys.
+Why use DISTINCT in COUNT()?	To avoid counting duplicate records of the same customer.
+What does ORDER BY do?	Sorts query results in ascending (ASC) or descending (DESC) order.

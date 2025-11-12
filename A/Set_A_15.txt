@@ -1,0 +1,142 @@
+a
+
+-- Create the client_master table
+CREATE TABLE client_master (
+    client_id INT PRIMARY KEY,
+    client_name VARCHAR(100),
+    bal_due DECIMAL(10, 2) -- Balance due for the client
+);
+
+-- Insert some sample data
+INSERT INTO client_master (client_id, client_name, bal_due) VALUES (1, 'John Doe', 500.00);
+INSERT INTO client_master (client_id, client_name, bal_due) VALUES (2, 'Jane Smith', -50.00); -- Invalid balance
+INSERT INTO client_master (client_id, client_name, bal_due) VALUES (3, 'Alice Johnson', 200.00);
+
+-- Create the stored procedure for handling business rule violation
+DELIMITER $$
+
+CREATE PROCEDURE check_balance_due(IN p_client_id INT)
+BEGIN
+    DECLARE v_bal_due DECIMAL(10, 2);
+
+    -- Retrieve the balance due for the given client
+    SELECT bal_due INTO v_bal_due
+    FROM client_master
+    WHERE client_id = p_client_id;
+
+    -- Check if the balance due is less than 0, which violates the business rule
+    IF v_bal_due < 0 THEN
+        -- Raise a custom error (user-defined exception) using SIGNAL
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: Balance due cannot be negative.';
+    ELSE
+        -- If the balance is valid (greater than or equal to 0), display a success message
+        SELECT CONCAT('Client ', p_client_id, ' has a valid balance due: ', v_bal_due) AS message;
+    END IF;
+
+END$$
+
+DELIMITER ;
+
+-- Test the stored procedure with a valid client (client_id = 1)
+CALL check_balance_due(1);
+
+-- Test the stored procedure with an invalid client (client_id = 2) where the balance due is negative
+CALL check_balance_due(2);
+
+-- Test the stored procedure with another valid client (client_id = 3)
+CALL check_balance_due(3);
+
+
+-------------------------------------------------------------------------
+
+b
+
+
+-- Create the Borrow table to store borrowing details
+CREATE TABLE Borrow (
+    Roll_no INT,
+    Name VARCHAR(100),
+    DateofIssue DATE,
+    NameofBook VARCHAR(100),
+    Status CHAR(1) -- 'I' for Issued, 'R' for Returned
+);
+
+-- Create the Fine table to store fine details
+CREATE TABLE Fine (
+    Roll_no INT,
+    Date DATE,
+    Amt DECIMAL(10, 2)
+);
+
+-- Insert some sample data into Borrow table
+INSERT INTO Borrow (Roll_no, Name, DateofIssue, NameofBook, Status) 
+VALUES (101, 'John Doe', '2023-10-01', 'MySQL Basics', 'I');
+INSERT INTO Borrow (Roll_no, Name, DateofIssue, NameofBook, Status) 
+VALUES (102, 'Jane Smith', '2023-09-10', 'Advanced SQL', 'I');
+INSERT INTO Borrow (Roll_no, Name, DateofIssue, NameofBook, Status) 
+VALUES (103, 'Alice Johnson', '2023-08-15', 'Database Management', 'I');
+
+
+-- Create the stored procedure to calculate fine and update status
+DELIMITER $$
+
+CREATE PROCEDURE calculate_fine(IN p_roll_no INT, IN p_nameofbook VARCHAR(100))
+BEGIN
+    DECLARE v_date_of_issue DATE;
+    DECLARE v_days INT;
+    DECLARE v_fine_amount DECIMAL(10, 2);
+    DECLARE v_status CHAR(1);
+
+    -- Retrieve the DateofIssue and Status for the specified roll_no and name of the book
+    SELECT DateofIssue, Status INTO v_date_of_issue, v_status
+    FROM Borrow
+    WHERE Roll_no = p_roll_no AND NameofBook = p_nameofbook;
+
+    -- Check if the book is already returned
+    IF v_status = 'R' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: The book has already been returned.';
+    END IF;
+
+    -- Calculate the number of days between DateofIssue and the current date
+    SET v_days = DATEDIFF(CURDATE(), v_date_of_issue);
+
+    -- Check if the number of days is valid (i.e., not negative)
+    IF v_days < 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: Invalid date of issue.';
+    END IF;
+
+    -- Calculate the fine amount based on the number of days
+    IF v_days BETWEEN 15 AND 30 THEN
+        SET v_fine_amount = v_days * 5;
+    ELSEIF v_days > 30 THEN
+        SET v_fine_amount = v_days * 50;
+    ELSE
+        SET v_fine_amount = 0;  -- No fine if days are less than 15
+    END IF;
+
+    -- If fine is greater than 0, insert fine details into the Fine table
+    IF v_fine_amount > 0 THEN
+        INSERT INTO Fine (Roll_no, Date, Amt)
+        VALUES (p_roll_no, CURDATE(), v_fine_amount);
+    END IF;
+
+    -- Update the status of the book to 'R' (Returned)
+    UPDATE Borrow
+    SET Status = 'R'
+    WHERE Roll_no = p_roll_no AND NameofBook = p_nameofbook;
+
+    -- Display the result
+    SELECT CONCAT('Fine for ', p_nameofbook, ' is: ', v_fine_amount) AS FineAmount;
+
+END$$
+
+DELIMITER ;
+
+-- Example: Call the stored procedure for roll_no 101 and book 'MySQL Basics'
+CALL calculate_fine(101, 'MySQL Basics');
+
+-- Example: Call the stored procedure for roll_no 102 and book 'Advanced SQL'
+CALL calculate_fine(102, 'Advanced SQL');
+
+-- Example: Call the stored procedure for roll_no 103 and book 'Database Management'
+CALL calculate_fine(103, 'Database Management');

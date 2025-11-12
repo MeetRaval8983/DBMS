@@ -1,0 +1,129 @@
+Problem Statement 7 — MapReduce in MongoDB
+⚙️ Step 1: Create Database and Collection
+mongosh
+
+
+Then:
+
+use libraryDB
+
+Create Book Collection and Insert Sample Data
+db.Book.insertMany([
+  { Title: "DBMS Essentials", Author_name: "Navathe", Borrowed_status: true, Price: 450 },
+  { Title: "Operating System Concepts", Author_name: "Silberschatz", Borrowed_status: false, Price: 550 },
+  { Title: "Theory of Computation", Author_name: "Peter Linz", Borrowed_status: true, Price: 390 },
+  { Title: "Computer Networks", Author_name: "Tanenbaum", Borrowed_status: false, Price: 299 },
+  { Title: "AI and ML Basics", Author_name: "Stuart Russell", Borrowed_status: true, Price: 700 },
+  { Title: "DBMS Made Easy", Author_name: "Navathe", Borrowed_status: false, Price: 250 },
+  { Title: "Introduction to Algorithms", Author_name: "CLRS", Borrowed_status: true, Price: 800 },
+  { Title: "Data Structures in C", Author_name: "Reema Thareja", Borrowed_status: false, Price: 275 }
+])
+
+
+✅ Verify:
+
+db.Book.find().pretty()
+
+🧠 Background: What is MapReduce?
+
+MapReduce is a data processing model that uses:
+
+Map function → Processes each document and emits key–value pairs.
+
+Reduce function → Groups by key and aggregates results.
+
+In MongoDB:
+
+db.collection.mapReduce(mapFunction, reduceFunction, { out: "outputCollection" })
+
+🧩 1️⃣ Author-wise List of Books
+🔸 Map Function
+var map1 = function() {
+  emit(this.Author_name, this.Title);
+};
+
+🔸 Reduce Function
+var reduce1 = function(author, books) {
+  return books;
+};
+
+🔸 Execute MapReduce
+db.Book.mapReduce(
+  map1,
+  reduce1,
+  { out: "Author_Wise_Books" }
+)
+
+🔸 View Output
+db.Author_Wise_Books.find().pretty()
+
+
+✅ Output Example:
+
+{ "_id": "Navathe", "value": ["DBMS Essentials", "DBMS Made Easy"] }
+{ "_id": "Tanenbaum", "value": ["Computer Networks"] }
+{ "_id": "Stuart Russell", "value": ["AI and ML Basics"] }
+...
+
+🧩 2️⃣ Author-wise List of Books having Borrowed_status = “True”
+🔸 Map Function
+var map2 = function() {
+  if (this.Borrowed_status === true) {
+    emit(this.Author_name, this.Title);
+  }
+};
+
+🔸 Reduce Function
+var reduce2 = function(author, books) {
+  return books;
+};
+
+🔸 Execute MapReduce
+db.Book.mapReduce(
+  map2,
+  reduce2,
+  { out: "Author_Wise_Borrowed" }
+)
+
+🔸 View Output
+db.Author_Wise_Borrowed.find().pretty()
+
+
+✅ Output Example:
+
+{ "_id": "Navathe", "value": ["DBMS Essentials"] }
+{ "_id": "Peter Linz", "value": ["Theory of Computation"] }
+{ "_id": "Stuart Russell", "value": ["AI and ML Basics"] }
+{ "_id": "CLRS", "value": ["Introduction to Algorithms"] }
+
+🧩 3️⃣ Author-wise List of Books having Price > 300
+🔸 Map Function
+var map3 = function() {
+  if (this.Price > 300) {
+    emit(this.Author_name, this.Title);
+  }
+};
+
+🔸 Reduce Function
+var reduce3 = function(author, books) {
+  return books;
+};
+
+🔸 Execute MapReduce
+db.Book.mapReduce(
+  map3,
+  reduce3,
+  { out: "Author_Wise_Expensive_Books" }
+)
+
+🔸 View Output
+db.Author_Wise_Expensive_Books.find().pretty()
+
+
+✅ Output Example:
+
+{ "_id": "Navathe", "value": ["DBMS Essentials"] }
+{ "_id": "Silberschatz", "value": ["Operating System Concepts"] }
+{ "_id": "Peter Linz", "value": ["Theory of Computation"] }
+{ "_id": "Stuart Russell", "value": ["AI and ML Basics"] }
+{ "_id": "CLRS", "value": ["Introduction to Algorithms"] }

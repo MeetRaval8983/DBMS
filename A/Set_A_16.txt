@@ -1,0 +1,193 @@
+CREATE TABLE account_master (
+    account_id INT PRIMARY KEY,             -- Unique ID for each account
+    status VARCHAR(10),                     -- Status of the account ('Active' or 'Inactive')
+    last_transaction_date DATE              -- Date of last transaction for the account
+);
+
+-- Insert sample data into account_master table
+-- Adding accounts that should be activated based on the last transaction date (more than 365 days ago)
+INSERT INTO account_master (account_id, status, last_transaction_date)
+VALUES (5, 'Inactive', CURDATE() - INTERVAL 400 DAY);  -- 400 days ago (should be activated)
+
+INSERT INTO account_master (account_id, status, last_transaction_date)
+VALUES (6, 'Inactive', CURDATE() - INTERVAL 380 DAY);  -- 380 days ago (should be activated)
+
+-- Adding accounts that should not be activated based on the last transaction date (less than 365 days ago)
+INSERT INTO account_master (account_id, status, last_transaction_date)
+VALUES (7, 'Inactive', CURDATE() - INTERVAL 100 DAY);  -- 100 days ago (should NOT be activated)
+
+INSERT INTO account_master (account_id, status, last_transaction_date)
+VALUES (8, 'Inactive', CURDATE() - INTERVAL 50 DAY);   -- 50 days ago (should NOT be activated)
+
+-- Adding an account that is already active (to test that it doesn't get affected by the update)
+INSERT INTO account_master (account_id, status, last_transaction_date)
+VALUES (9, 'Active', CURDATE() - INTERVAL 20 DAY);     -- Already active
+
+
+-- First, change the delimiter
+DELIMITER $$
+
+-- Create the stored procedure
+CREATE PROCEDURE activate_inactive_accounts()
+BEGIN
+    -- Declare a variable to store the number of rows affected
+    DECLARE v_rows_affected INT;
+
+    -- Update the status of inactive accounts
+    UPDATE account_master
+    SET status = 'Active'  -- Mark account as active
+    WHERE status = 'Inactive'  -- Only update inactive accounts
+    AND last_transaction_date <= CURDATE() - INTERVAL 365 DAY;  -- Accounts with no transaction in the last 365 days
+
+    -- Get the number of rows affected by the update
+    SET v_rows_affected = ROW_COUNT();
+
+    -- Display a message based on the number of rows affected
+    IF v_rows_affected > 0 THEN
+        SELECT CONCAT(v_rows_affected, ' accounts have been activated.') AS message;
+    ELSE
+        SELECT 'No accounts were activated.' AS message;
+    END IF;
+END$$
+
+-- Reset the delimiter back to semicolon
+DELIMITER ;
+
+CALL activate_inactive_accounts();
+
+
+------------------------------------------------------------
+-- Employee table
+CREATE TABLE employee (
+    emp_id INT PRIMARY KEY,
+    emp_name VARCHAR(50),
+    salary DECIMAL(10,2)
+);
+
+-- Table to store salary increments
+CREATE TABLE increment_salary (
+    emp_id INT,
+    old_salary DECIMAL(10,2),
+    new_salary DECIMAL(10,2),
+    increment_date DATE
+);
+
+DELIMITER $$
+
+CREATE PROCEDURE increase_salary()
+BEGIN
+    DECLARE v_avg_salary DECIMAL(10,2);
+    DECLARE v_rows_affected INT;
+
+    -- Get the average salary
+    SELECT AVG(salary) INTO v_avg_salary FROM employee;
+
+    -- Update salaries less than average and record increments
+    UPDATE employee
+    SET salary = salary * 1.10
+    WHERE salary < v_avg_salary;
+
+    -- Get number of rows affected
+    SET v_rows_affected = ROW_COUNT();
+
+    -- Insert increment details into increment_salary table
+    INSERT INTO increment_salary (emp_id, old_salary, new_salary, increment_date)
+    SELECT emp_id, salary / 1.10 AS old_salary, salary AS new_salary, CURDATE()
+    FROM employee
+    WHERE salary < v_avg_salary * 1.10;  -- Only those updated
+
+    -- Display message
+    IF v_rows_affected > 0 THEN
+        SELECT CONCAT(v_rows_affected, ' employees had their salary increased.') AS message;
+    ELSE
+        SELECT 'No salaries were updated.' AS message;
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+CALL increase_salary();
+
+
+------------------------------------------
+
+c
+
+CREATE TABLE stud21 (
+    roll INT,         -- Roll number for each student (integer)
+    att INT,          -- Attendance percentage (integer)
+    status VARCHAR(2) -- Status: 'ND' for not detained, 'D' for detained (1 character)
+);
+CREATE TABLE D_Stud (
+    roll INT,                 -- Roll number of the student
+    att INT,                  -- Attendance percentage of the student
+    status VARCHAR(1),        -- Detained status ('D' for detained)
+    detention_date DATE       -- Date when the student was detained
+);
+
+-- Insert sample data into stud21
+INSERT INTO stud21 (roll, att, status) VALUES (101, 80, 'ND');  -- 80% attendance (not detained)
+INSERT INTO stud21 (roll, att, status) VALUES (102, 60, 'ND');  -- 60% attendance (detained)
+INSERT INTO stud21 (roll, att, status) VALUES (103, 85, 'ND');  -- 85% attendance (not detained)
+INSERT INTO stud21 (roll, att, status) VALUES (104, 70, 'ND');  -- 70% attendance (detained)
+INSERT INTO stud21 (roll, att, status) VALUES (105, 90, 'ND');  -- 90% attendance (not detained)
+
+
+DELIMITER $$
+
+CREATE PROCEDURE mark_students_detained()
+BEGIN
+    -- Declare variables to store student data
+    DECLARE v_roll INT;
+    DECLARE v_att INT;
+    DECLARE done INT DEFAULT 0;
+
+    -- Declare a cursor to select students with attendance less than 75%
+    DECLARE student_cursor CURSOR FOR
+        SELECT roll, att
+        FROM stud21
+        WHERE att < 75;  -- Only select students with attendance less than 75%
+
+    -- Declare a handler to exit the loop when the cursor has no more records
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    -- Open the cursor
+    OPEN student_cursor;
+
+    -- Loop through each student fetched by the cursor
+    read_loop: LOOP
+        -- Fetch the next student from the cursor
+        FETCH student_cursor INTO v_roll, v_att;
+
+        -- Exit the loop when no more records are found
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        -- Update the status of the student to 'D' (detained)
+        UPDATE stud21
+        SET status = 'D'
+        WHERE roll = v_roll;
+
+        -- Insert a record into D_Stud table for the detained student
+        INSERT INTO D_Stud (roll, att, status, detention_date)
+        VALUES (v_roll, v_att, 'D', CURDATE()); -- Detention date is today's date
+
+        -- Log the update (for debugging)
+        SELECT CONCAT('Student with Roll No. ', v_roll, ' has been detained.') AS log_message;
+
+    END LOOP;
+
+    -- Close the cursor
+    CLOSE student_cursor;
+
+    -- Display a message after completion
+    SELECT 'Detained students have been marked and logged into D_Stud.';
+END$$
+
+DELIMITER ;
+
+
+CALL mark_students_detained();
+

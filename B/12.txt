@@ -1,0 +1,136 @@
+Problem Statement 12 — PL/SQL Triggers
+Given Table:
+
+Employee
+(emp_id, dept_id, emp_name, DoJ, salary, commission, job_title)
+
+⚙️ Step 1: Create Main Table and Insert Data
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  dept_id INT,
+  emp_name VARCHAR(50),
+  DoJ DATE,
+  salary NUMBER(10,2),
+  commission NUMBER(10,2),
+  job_title VARCHAR(50)
+);
+
+Insert Sample Data
+INSERT INTO Employee VALUES (101, 10, 'Meet', TO_DATE('10-05-2015','DD-MM-YYYY'), 50000, NULL, 'Developer');
+INSERT INTO Employee VALUES (102, 20, 'Riya', TO_DATE('15-07-2016','DD-MM-YYYY'), 60000, NULL, 'Tester');
+INSERT INTO Employee VALUES (103, 30, 'Aarav', TO_DATE('10-08-2017','DD-MM-YYYY'), 70000, NULL, 'Analyst');
+COMMIT;
+
+⚙️ Step 2: Trigger 1 — Prevent Salary Decrease
+🔸 Objective:
+
+Create a trigger that ensures salary cannot be decreased during an update.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE TRIGGER salary_protect
+BEFORE UPDATE OF salary ON Employee
+FOR EACH ROW
+BEGIN
+  IF :NEW.salary < :OLD.salary THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Error: Salary cannot be decreased!');
+  END IF;
+END;
+/
+
+🔸 Test the Trigger
+✅ Valid update (increase salary)
+UPDATE Employee SET salary = 52000 WHERE emp_id = 101;
+
+
+Output:
+
+1 row updated.
+
+❌ Invalid update (decrease salary)
+UPDATE Employee SET salary = 45000 WHERE emp_id = 101;
+
+
+Output:
+
+ORA-20001: Error: Salary cannot be decreased!
+
+
+✅ Explanation:
+
+Trigger type: BEFORE UPDATE
+
+It checks old vs. new salary (:OLD.salary, :NEW.salary)
+
+Raises error if new salary < old salary
+
+⚙️ Step 3: Trigger 2 — Job History Tracking
+🔸 Objective:
+
+When job title changes, insert a record into job_history table with:
+
+emp_id
+
+old job title
+
+old department id
+
+start date (DoJ)
+
+end date (system date)
+
+🔸 Step 3.1: Create Job History Table
+CREATE TABLE job_history (
+  emp_id INT,
+  old_job_title VARCHAR(50),
+  old_dept_id INT,
+  start_date DATE,
+  end_date DATE
+);
+
+🔸 Step 3.2: Create Trigger
+CREATE OR REPLACE TRIGGER job_change_history
+AFTER UPDATE OF job_title ON Employee
+FOR EACH ROW
+BEGIN
+  INSERT INTO job_history (emp_id, old_job_title, old_dept_id, start_date, end_date)
+  VALUES (:OLD.emp_id, :OLD.job_title, :OLD.dept_id, :OLD.DoJ, SYSDATE);
+END;
+/
+
+🔸 Step 3.3: Test the Trigger
+Update job title:
+UPDATE Employee
+SET job_title = 'Senior Developer'
+WHERE emp_id = 101;
+
+View Job History:
+SELECT * FROM job_history;
+
+
+✅ Output Example:
+
+emp_id	old_job_title	old_dept_id	start_date	end_date
+101	Developer	10	10-MAY-15	12-NOV-25
+
+✅ Explanation:
+
+Trigger type: AFTER UPDATE
+
+Runs after job title is changed
+
+Automatically logs old data in job_history
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is a Trigger?	A trigger is a PL/SQL block that executes automatically when a specific DML event occurs.
+What are the types of Triggers?	BEFORE, AFTER, INSTEAD OF triggers (based on timing).
+What is the difference between BEFORE and AFTER triggers?	BEFORE executes before the DML action; AFTER executes after the DML action.
+Why do we use :OLD and :NEW?	To access old and new values of columns during DML events.
+Can triggers be used for validation?	Yes — for example, to prevent salary reduction.
+What is a Row-level Trigger?	Trigger that fires for each row affected by the DML operation (FOR EACH ROW).
+What is a Statement-level Trigger?	Trigger that fires once per DML statement (without FOR EACH ROW).
+Can a trigger insert into another table?	Yes — as done in job_history table for tracking changes.
+Can we disable a trigger?	Yes, using ALTER TRIGGER trigger_name DISABLE;
+Why is SYSDATE used in the trigger?	To record the current system date (used as end date in history).

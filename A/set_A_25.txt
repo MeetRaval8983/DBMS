@@ -1,0 +1,92 @@
+use DYPIT
+db.createCollection("users")
+db.users.insertMany([
+  {
+    id: 0,
+    name: "Leanne Flinn",
+    email: "leanne.flinn@unilogic.com",
+    work: "Unilogic",
+    age: 27,
+    gender: "Male",
+    Salary: 16660,
+    hobbies: "Acrobatics,Photography,Papier-Mache"
+  },
+  {
+    id: 1,
+    name: "Sarah Dsouza",
+    email: "sarah.dsouza@globex.com",
+    work: "Globex",
+    age: 30,
+    gender: "Female",
+    Salary: 22000,
+    hobbies: "Drawing,Photography"
+  },
+  {
+    id: 2,
+    name: "Mike Johnson",
+    email: "mike.j@initech.com",
+    work: "Initech",
+    age: 25,
+    gender: "Male",
+    Salary: 18000,
+    hobbies: "Gaming,Photography"
+  },
+  {
+    id: 3,
+    name: "Priya Sharma",
+    email: "priya.sharma@hooli.com",
+    work: "Hooli",
+    age: 28,
+    gender: "Female",
+    Salary: 19500,
+    hobbies: "Dancing,Acrobatics"
+  },
+  {
+    id: 4,
+    name: "Robert King",
+    email: "robert.king@umbrella.com",
+    work: "Umbrella",
+    age: 32,
+    gender: "Male",
+    Salary: 27000,
+}
+
+
+var mapGender = function () {
+    emit(this.gender, 1);
+};
+
+var reduceGender = function (key, values) {
+    return Array.sum(values);
+};
+
+db.users.mapReduce(
+    mapGender,
+    reduceGender,
+    { out: "gender_count" }
+)
+
+db.gender_count.find()
+
+
+2.
+var mapHobby = function () {
+    if (this.hobbies) {
+        var hobbyList = this.hobbies.split(",");
+        hobbyList.forEach(function (h) {
+            emit(h.trim(), 1);
+        });
+    }
+};
+
+var reduceHobby = function (key, values) {
+    return Array.sum(values);
+};
+
+db.users.mapReduce(
+    mapHobby,
+    reduceHobby,
+    { out: "hobby_count" }
+)
+
+db.hobby_count.find()

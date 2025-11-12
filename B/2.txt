@@ -1,0 +1,171 @@
+.
+
+🧩 Problem Statement 2 — DDL Using MySQL
+⚙️ Step 0: Open MySQL in Linux Terminal
+mysql -u root -p
+
+
+Then create and use your database:
+
+CREATE DATABASE BankDB;
+USE BankDB;
+
+⚙️ Step 1: Create Tables with Referential Integrity
+🧱 Table 1 — Customer
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Cust_Address VARCHAR(100),
+  Phone_no BIGINT,
+  Email_ID VARCHAR(100),
+  Age INT
+);
+
+🧱 Table 2 — Branch
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(50),
+  Address VARCHAR(100)
+);
+
+🧱 Table 3 — Account
+
+(Foreign Keys from Customer and Branch for referential integrity)
+
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  open_date DATE,
+  Account_type VARCHAR(20),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+
+✅ Referential integrity means data consistency — a Customer or Branch must exist before their Account can exist.
+
+⚙️ Step 2: Insert Sample Data
+Customer
+INSERT INTO Customer VALUES
+(101, 'Meet', 'Karad', 9876543210, 'meet@gmail.com', 21),
+(102, 'Riya', 'Pune', 9876501234, 'riya@gmail.com', 22),
+(103, 'Aarav', 'Satara', 9898989898, 'aarav@gmail.com', 23),
+(104, 'Priya', 'Kolhapur', 9123456789, 'priya@gmail.com', 20),
+(105, 'Karan', 'Sangli', 9090909090, 'karan@gmail.com', 24);
+
+Branch
+INSERT INTO Branch VALUES
+(1, 'Karad Branch', 'Karad'),
+(2, 'Pune Branch', 'Pune'),
+(3, 'Satara Branch', 'Satara');
+
+Account
+INSERT INTO Account VALUES
+(201, 1, 101, '2018-08-16', 'Saving', 50000.00),
+(202, 2, 102, '2018-02-16', 'Loan', 80000.00),
+(203, 3, 103, '2018-08-16', 'Saving', 45000.00),
+(204, 2, 104, '2019-01-10', 'Saving', 60000.00),
+(205, 3, 105, '2018-02-16', 'Loan', 90000.00);
+
+⚙️ Step 3: Create ER Diagram (Conceptually)
+
+Entities:
+
+Customer (CustID)
+
+Branch (Branch_ID)
+
+Account (Account_no)
+
+Relationships:
+
+Customer → Account: 1-to-Many (One customer can have multiple accounts)
+
+Branch → Account: 1-to-Many (One branch can have multiple accounts)
+
+Diagram Description (for Viva):
+
+Customer (CustID, Name, Address, ...)
+        |
+        |<-- 1 : M -->
+        |
+      Account (Account_no, open_date, type, Balance)
+        |
+        |<-- M : 1 -->
+        |
+      Branch (Branch_ID, Branch_Name, Address)
+
+⚙️ Step 4: Create View — Saving Account (open date = 16/08/2018)
+CREATE VIEW Saving_Account AS
+SELECT c.*, a.open_date
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Saving' AND a.open_date = '2018-08-16';
+
+
+✅ Check:
+
+SELECT * FROM Saving_Account;
+
+⚙️ Step 5: Update the View (Cust_Address = Pune for CustID = 103)
+UPDATE Saving_Account
+SET Cust_Address = 'Pune'
+WHERE CustID = 103;
+
+
+✅ MySQL allows updatable views when the view is based on a single table or simple join (without aggregation).
+If it throws an error — update base table:
+
+UPDATE Customer SET Cust_Address = 'Pune' WHERE CustID = 103;
+
+⚙️ Step 6: Create View — Loan Account (open date = 16/02/2018)
+CREATE VIEW Loan_Account AS
+SELECT c.*, a.open_date
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Loan' AND a.open_date = '2018-02-16';
+
+
+✅ Check:
+
+SELECT * FROM Loan_Account;
+
+⚙️ Step 7: Create Index on Primary Key Columns
+On Customer:
+CREATE INDEX idx_customer_id ON Customer(CustID);
+
+On Branch:
+CREATE INDEX idx_branch_id ON Branch(Branch_ID);
+
+
+✅ Check:
+
+SHOW INDEX FROM Customer;
+SHOW INDEX FROM Branch;
+
+⚙️ Step 8: Create Sequence on Customer Table
+
+Note: MySQL (from v8.0.3) supports sequences.
+
+CREATE SEQUENCE cust_seq
+START WITH 106
+INCREMENT BY 1;
+
+
+To use:
+
+INSERT INTO Customer VALUES (NEXT VALUE FOR cust_seq, 'Tanya', 'Pune', 9999999999, 'tanya@gmail.com', 25);
+
+⚙️ Step 9: Create Synonym ‘Cust_info’ for Branch Table
+
+MySQL doesn’t have direct CREATE SYNONYM, but you can use a View or Alias as synonym.
+
+CREATE VIEW Cust_info AS
+SELECT * FROM Branch;
+
+
+✅ Now use:
+
+SELECT * FROM Cust_info;

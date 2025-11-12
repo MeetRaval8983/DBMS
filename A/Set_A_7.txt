@@ -1,0 +1,83 @@
+-- Creating the Project Table
+CREATE TABLE Project (
+    project_id VARCHAR(10) PRIMARY KEY,
+    proj_name VARCHAR(50),
+    chief_arch VARCHAR(50)
+);
+
+-- Creating the Employee Table
+CREATE TABLE Employee (
+    Emp_id INT PRIMARY KEY,
+    Emp_name VARCHAR(50)
+);
+
+-- Creating the Assigned_To Table
+CREATE TABLE Assigned_To (
+    project_id VARCHAR(10),
+    Emp_id INT,
+    FOREIGN KEY (project_id) REFERENCES Project(project_id),
+    FOREIGN KEY (Emp_id) REFERENCES Employee(Emp_id)
+);
+
+-- Inserting Data into Project Table
+INSERT INTO Project (project_id, proj_name, chief_arch) VALUES
+('C353', 'Database Project', 'Ravi'),
+('C354', 'Web App Project', 'Neha'),
+('C453', 'AI Research', 'Kiran');
+
+-- Inserting Data into Employee Table
+INSERT INTO Employee (Emp_id, Emp_name) VALUES
+(101, 'Anil Kumar'),
+(102, 'Ravi Singh'),
+(103, 'Neha Sharma'),
+(104, 'Isha Mehta'),
+(105, 'Suresh Gupta');
+
+-- Inserting Data into Assigned_To Table
+INSERT INTO Assigned_To (project_id, Emp_id) VALUES
+('C353', 101),
+('C353', 102),
+('C354', 103),
+('C354', 104),
+('C353', 105),
+('C453', 102),
+('C453', 103);
+
+-------------------------------------------------------------
+Step 3: Solve Queries
+-------------------------------------------------------------
+
+-- 1. Get the details of employees working on project C353
+SELECT Employee.Emp_id, Employee.Emp_name 
+FROM Employee, Assigned_To 
+WHERE Employee.Emp_id = Assigned_To.Emp_id 
+AND Assigned_To.project_id = 'C353';
+
+-- 2. Get employee number of employees working on project C353
+SELECT Emp_id 
+FROM Assigned_To 
+WHERE project_id = 'C353';
+
+-- 3. Obtain details of employees working on Database project
+SELECT Employee.Emp_id, Employee.Emp_name 
+FROM Employee, Assigned_To, Project 
+WHERE Employee.Emp_id = Assigned_To.Emp_id 
+AND Assigned_To.project_id = Project.project_id 
+AND Project.proj_name = 'Database Project';
+
+-- 4. Get details of employees working on both C353 and C354
+SELECT E.Emp_id, E.Emp_name
+FROM Employee E
+WHERE E.Emp_id IN (
+    SELECT Emp_id FROM Assigned_To WHERE project_id = 'C353'
+)
+AND E.Emp_id IN (
+    SELECT Emp_id FROM Assigned_To WHERE project_id = 'C354'
+);
+
+-- 5. Get employee numbers of employees who do not work on project C453
+SELECT Emp_id 
+FROM Employee 
+WHERE Emp_id NOT IN (
+    SELECT Emp_id FROM Assigned_To WHERE project_id = 'C453'
+);

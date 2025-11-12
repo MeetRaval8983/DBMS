@@ -1,0 +1,129 @@
+Problem Statement 5 — DML Using MySQL
+⚙️ Step 0: Create and Use Database
+CREATE DATABASE BankDB;
+USE BankDB;
+
+⚙️ Step 1: Create Tables
+Customer Table
+CREATE TABLE Customer (
+  CustID INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Cust_Address VARCHAR(100),
+  Phone_no BIGINT,
+  Age INT
+);
+
+Branch Table
+CREATE TABLE Branch (
+  Branch_ID INT PRIMARY KEY,
+  Branch_Name VARCHAR(50),
+  Address VARCHAR(100)
+);
+
+Account Table
+CREATE TABLE Account (
+  Account_no INT PRIMARY KEY,
+  Branch_ID INT,
+  CustID INT,
+  date_open DATE,
+  Account_type VARCHAR(30),
+  Balance DECIMAL(10,2),
+  FOREIGN KEY (Branch_ID) REFERENCES Branch(Branch_ID),
+  FOREIGN KEY (CustID) REFERENCES Customer(CustID)
+);
+
+⚙️ Step 2: Insert Sample Data
+Customer
+INSERT INTO Customer VALUES
+(101, 'Meet', 'Karad', 9876543210, 21),
+(102, 'Riya', 'Pune', 9823456789, 40),
+(103, 'Karan', 'Sangli', 9934567890, 38),
+(104, 'Priya', 'Pune', 9845678901, 42),
+(105, 'Aarav', 'Satara', 9123456789, 25);
+
+Branch
+INSERT INTO Branch VALUES
+(1, 'Karad Branch', 'Karad'),
+(2, 'Pune Branch', 'Pune'),
+(3, 'Satara Branch', 'Satara');
+
+Account
+INSERT INTO Account VALUES
+(201, 1, 101, '2018-08-16', 'Saving Account', 40000.00),
+(202, 2, 102, '2019-01-10', 'Current Account', 85000.00),
+(203, 2, 103, '2018-02-16', 'Saving Account', 15000.00),
+(204, 3, 104, '2020-03-05', 'Saving Account', 12000.00),
+(205, 1, 105, '2019-12-11', 'Saving Account', 30000.00);
+
+⚙️ Step 3: Perform DML Operations
+1️⃣ Add Column “Email_Address” in Customer table
+ALTER TABLE Customer ADD Email_Address VARCHAR(100);
+
+
+✅ Viva Tip:
+This is a DDL command (ALTER) used to modify table structure.
+
+2️⃣ Change the column name “Email_Address” to “Email_ID”
+ALTER TABLE Customer CHANGE Email_Address Email_ID VARCHAR(100);
+
+
+✅ Explanation:
+CHANGE allows renaming and redefining column datatype if required.
+
+3️⃣ Display the Customer Details with Highest Balance
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Balance = (SELECT MAX(Balance) FROM Account);
+
+
+✅ Output:
+Shows full details of customer(s) having the highest account balance.
+
+4️⃣ Display the Customer Details with Lowest Balance for Account Type = ‘Saving Account’
+SELECT c.*
+FROM Customer c
+JOIN Account a ON c.CustID = a.CustID
+WHERE a.Account_type = 'Saving Account'
+  AND a.Balance = (
+      SELECT MIN(Balance)
+      FROM Account
+      WHERE Account_type = 'Saving Account'
+  );
+
+
+✅ Explanation:
+This uses a subquery to find the minimum balance within “Saving Account”.
+
+5️⃣ Display Customer Details from Pune and Age > 35
+SELECT *
+FROM Customer
+WHERE Cust_Address = 'Pune' AND Age > 35;
+
+
+✅ Explanation:
+Simple WHERE condition using logical AND operator.
+
+6️⃣ Display Cust_ID, Name, Age in Ascending Order of Age
+SELECT CustID, Name, Age
+FROM Customer
+ORDER BY Age ASC;
+
+
+✅ Explanation:
+ORDER BY sorts the result.
+ASC → Ascending order (default).
+
+7️⃣ Display Name and Branch_ID of Customers, Grouped by Account_Type
+SELECT a.Account_type, b.Branch_ID, c.Name
+FROM Account a
+JOIN Customer c ON a.CustID = c.CustID
+JOIN Branch b ON a.Branch_ID = b.Branch_ID
+GROUP BY a.Account_type, b.Branch_ID, c.Name;
+
+
+✅ Explanation:
+
+GROUP BY groups data based on Account_type (and other columns if required).
+
+Shows which customers and branches fall under each account type.

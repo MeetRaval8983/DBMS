@@ -1,0 +1,155 @@
+1. Create Tables
+-- Create PUBLISHER Table
+CREATE TABLE PUBLISHER (
+    PID INT PRIMARY KEY,
+    PNAME VARCHAR(100),
+    ADDRESS VARCHAR(255),
+    STATE VARCHAR(50),
+    PHONE VARCHAR(20),
+    EMAILID VARCHAR(100)
+);
+
+-- Create BOOK Table
+CREATE TABLE BOOK (
+    ISBN INT PRIMARY KEY,
+    BOOK_TITLE VARCHAR(255),
+    CATEGORY VARCHAR(50),
+    PRICE DECIMAL(10, 2),
+    COPYRIGHT_DATE DATE,
+    YEAR INT,
+    PAGE_COUNT INT,
+    PID INT,
+    FOREIGN KEY (PID) REFERENCES PUBLISHER(PID)
+);
+
+-- Create AUTHOR Table
+CREATE TABLE AUTHOR (
+    AID INT PRIMARY KEY,
+    ANAME VARCHAR(100),
+    STATE VARCHAR(50),
+    CITY VARCHAR(50),
+    ZIP VARCHAR(10),
+    PHONE VARCHAR(20),
+    URL VARCHAR(100)
+);
+
+-- Create AUTHOR_BOOK Table
+CREATE TABLE AUTHOR_BOOK (
+    AID INT,
+    ISBN INT,
+    PRIMARY KEY (AID, ISBN),
+    FOREIGN KEY (AID) REFERENCES AUTHOR(AID),
+    FOREIGN KEY (ISBN) REFERENCES BOOK(ISBN)
+);
+
+-- Create REVIEW Table
+CREATE TABLE REVIEW (
+    RID INT PRIMARY KEY,
+    ISBN INT,
+    RATING INT CHECK (RATING BETWEEN 1 AND 5),
+    FOREIGN KEY (ISBN) REFERENCES BOOK(ISBN)
+);
+
+2. Insert Mock Data
+-- Insert data into PUBLISHER Table
+INSERT INTO PUBLISHER (PID, PNAME, ADDRESS, STATE, PHONE, EMAILID) VALUES
+(1, 'MEHTA', '1234 Main St, Mumbai', 'Maharashtra', '9876543210', 'mehta@publisher.com'),
+(2, 'PENGUIN', '4321 Park Ave, Delhi', 'Delhi', '9876543211', 'penguin@publisher.com');
+
+-- Insert data into BOOK Table
+INSERT INTO BOOK (ISBN, BOOK_TITLE, CATEGORY, PRICE, COPYRIGHT_DATE, YEAR, PAGE_COUNT, PID) VALUES
+(101, 'Five Point Someone', 'Fiction', 300.00, '2004-10-01', 2004, 250, 1),
+(102, 'The White Tiger', 'Thriller', 350.00, '2008-10-01', 2008, 300, 2),
+(103, 'The Alchemist', 'Adventure', 400.00, '1988-05-01', 1988, 200, 1);
+
+-- Insert data into AUTHOR Table
+INSERT INTO AUTHOR (AID, ANAME, STATE, CITY, ZIP, PHONE, URL) VALUES
+(1, 'CHETAN BHAGAT', 'Maharashtra', 'Mumbai', '400001', '9876543210', 'www.chetanbhagat.com'),
+(2, 'RAVINDRA KUMAR', 'Delhi', 'Delhi', '110001', '9876543211', 'www.ravindrakumar.com');
+
+-- Insert data into AUTHOR_BOOK Table
+INSERT INTO AUTHOR_BOOK (AID, ISBN) VALUES
+(1, 101),
+(1, 103),
+(2, 102);
+
+-- Insert data into REVIEW Table
+INSERT INTO REVIEW (RID, ISBN, RATING) VALUES
+(1, 101, 4),
+(2, 102, 5),
+(3, 103, 3);
+
+3. Solve the Queries
+Query 1: Retrieve city, phone, URL of author whose name is ‘CHETAN BHAGAT’.
+SELECT CITY, PHONE, URL
+FROM AUTHOR
+WHERE ANAME = 'CHETAN BHAGAT';
+
+Query 2: Retrieve book title, reviewable ID, and rating of all books.
+SELECT b.BOOK_TITLE, r.RID, r.RATING
+FROM BOOK b
+JOIN REVIEW r ON b.ISBN = r.ISBN;
+
+Query 3: Retrieve book title, price, author name, and URL for publishers ‘MEHTA’.
+SELECT b.BOOK_TITLE, b.PRICE, a.ANAME, a.URL
+FROM BOOK b
+JOIN AUTHOR_BOOK ab ON b.ISBN = ab.ISBN
+JOIN AUTHOR a ON ab.AID = a.AID
+JOIN PUBLISHER p ON b.PID = p.PID
+WHERE p.PNAME = 'MEHTA';
+
+Query 4: In a PUBLISHER relation, change the phone number of ‘MEHTA’ to 123456.
+UPDATE PUBLISHER
+SET PHONE = '123456'
+WHERE PNAME = 'MEHTA';
+
+Query 5: Calculate and display the average, maximum, and minimum price of each publisher.
+SELECT p.PNAME, 
+       AVG(b.PRICE) AS AVG_PRICE, 
+       MAX(b.PRICE) AS MAX_PRICE, 
+       MIN(b.PRICE) AS MIN_PRICE
+FROM PUBLISHER p
+JOIN BOOK b ON p.PID = b.PID
+GROUP BY p.PNAME;
+
+Query 6: Delete details of all books having a page count less than 100.
+DELETE FROM BOOK
+WHERE PAGE_COUNT < 100;
+
+Query 7: Retrieve details of all authors residing in city Pune and whose name begins with character ‘C’.
+SELECT * 
+FROM AUTHOR
+WHERE CITY = 'Pune' AND ANAME LIKE 'C%';
+
+Query 8: Retrieve details of authors residing in the same city as ‘Korth’.
+SELECT * 
+FROM AUTHOR
+WHERE CITY = (SELECT CITY FROM AUTHOR WHERE ANAME = 'Korth' LIMIT 1);
+
+Query 9: Create a procedure to update the value of page count of a book with a given ISBN.
+DELIMITER $$
+
+CREATE PROCEDURE UpdatePageCount(IN bookISBN INT, IN newPageCount INT)
+BEGIN
+    UPDATE BOOK
+    SET PAGE_COUNT = newPageCount
+    WHERE ISBN = bookISBN;
+END $$
+
+DELIMITER ;
+
+Query 10: Create a function that returns the price of a book with a given ISBN.
+DELIMITER $$
+
+CREATE FUNCTION GetBookPrice(bookISBN INT)
+RETURNS DECIMAL(10, 2)
+DETERMINISTIC
+BEGIN
+    DECLARE bookPrice DECIMAL(10, 2);
+    SELECT PRICE INTO bookPrice
+    FROM BOOK
+    WHERE ISBN = bookISBN;
+    RETURN bookPrice;
+END $$
+
+DELIMITER ;

@@ -1,0 +1,128 @@
+-- Creating the Employee Table
+CREATE TABLE Employee (
+    emp_no INT PRIMARY KEY,
+    name VARCHAR(50),
+    skill VARCHAR(50),
+    pay_rate DECIMAL(10,2)
+);
+
+-- Creating the Position Table
+CREATE TABLE Position (
+    posting_no INT PRIMARY KEY,
+    skill VARCHAR(50)
+);
+
+-- Creating the Duty_Allocation Table
+CREATE TABLE Duty_Allocation (
+    posting_no INT,
+    emp_no INT,
+    day DATE,
+    shift VARCHAR(20),
+    FOREIGN KEY (posting_no) REFERENCES Position(posting_no),
+    FOREIGN KEY (emp_no) REFERENCES Employee(emp_no)
+);
+
+-- Inserting Data into Employee Table
+INSERT INTO Employee (emp_no, name, skill, pay_rate) VALUES
+(123455, 'Anil', 'Chef', 500.00),
+(123456, 'Ravi', 'Waiter', 300.00),
+(123457, 'Neha', 'Chef', 550.00),
+(123458, 'Isha', 'Manager', 700.00),
+(123459, 'Kiran', 'Cleaner', 250.00),
+(123460, 'xyz', 'Chef', 600.00),
+(123461, 'Suresh', 'Waiter', 400.00);
+
+-- Inserting Data into Position Table
+INSERT INTO Position (posting_no, skill) VALUES
+(201, 'Chef'),
+(202, 'Waiter'),
+(203, 'Manager'),
+(204, 'Cleaner');
+
+-- Inserting Data into Duty_Allocation Table
+INSERT INTO Duty_Allocation (posting_no, emp_no, day, shift) VALUES
+(201, 123455, '1986-04-05', 'Morning'),
+(201, 123457, '1986-04-06', 'Evening'),
+(202, 123461, '1986-04-07', 'Night'),
+(202, 123461, '1986-04-08', 'Morning'),
+(203, 123458, '1986-04-07', 'Morning'),
+(201, 123460, '1986-04-09', 'Evening'),
+(204, 123459, '1986-04-10', 'Night');
+
+-------------------------------------------------------------
+Step 3: Solve Queries
+-------------------------------------------------------------
+
+-- 1. Get the duty allocation details for emp_no 123461 for the month of April 1986.
+SELECT * 
+FROM Duty_Allocation 
+WHERE emp_no = 123461 
+AND MONTH(day) = 4 
+AND YEAR(day) = 1986;
+
+-- 2. Find the shift details for Employee 'xyz'
+SELECT Duty_Allocation.shift, Duty_Allocation.day 
+FROM Duty_Allocation, Employee 
+WHERE Duty_Allocation.emp_no = Employee.emp_no 
+AND Employee.name = 'xyz';
+
+-- 3. Get employees whose rate of pay is more than or equal to the rate of pay of employee 'xyz'
+SELECT * 
+FROM Employee 
+WHERE pay_rate >= (
+    SELECT pay_rate FROM Employee WHERE name = 'xyz'
+);
+
+-- 4. Get the names and pay rates of employees with emp_no less than 123460 
+--    whose rate of pay is more than the rate of pay of at least one employee 
+--    with emp_no greater than or equal to 123460.
+SELECT name, pay_rate 
+FROM Employee e1 
+WHERE emp_no < 123460 
+AND pay_rate > ANY (
+    SELECT pay_rate FROM Employee e2 WHERE e2.emp_no >= 123460
+);
+
+-- 5. Find the names of employees who are assigned to all positions that require a Chef’s skill
+SELECT e.name 
+FROM Employee e 
+WHERE e.skill = 'Chef' 
+AND NOT EXISTS (
+    SELECT p.posting_no 
+    FROM Position p 
+    WHERE p.skill = 'Chef' 
+    AND p.posting_no NOT IN (
+        SELECT d.posting_no 
+        FROM Duty_Allocation d 
+        WHERE d.emp_no = e.emp_no
+    )
+);
+
+-- 6. Find the employees with the lowest pay rate
+SELECT * 
+FROM Employee 
+WHERE pay_rate = (SELECT MIN(pay_rate) FROM Employee);
+
+-- 7. Get the employee numbers of all employees working on at least two dates.
+SELECT emp_no 
+FROM Duty_Allocation 
+GROUP BY emp_no 
+HAVING COUNT(DISTINCT day) >= 2;
+
+-- 8. Get a list of names of employees with the skill of Chef who are assigned a duty
+SELECT DISTINCT e.name 
+FROM Employee e, Duty_Allocation d 
+WHERE e.emp_no = d.emp_no 
+AND e.skill = 'Chef';
+
+-- 9. Get a list of employees not assigned a duty
+SELECT e.name 
+FROM Employee e 
+WHERE e.emp_no NOT IN (
+    SELECT emp_no FROM Duty_Allocation
+);
+
+-- 10. Get a count of different employees on each shift
+SELECT shift, COUNT(DISTINCT emp_no) AS Employee_Count 
+FROM Duty_Allocation 
+GROUP BY shift;

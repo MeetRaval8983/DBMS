@@ -1,0 +1,122 @@
+use DYPIT
+db.createCollection("Teachers")
+db.createCollection("Students")
+
+//dummy data 
+//teachersdb.Teachers.insertMany([
+  {
+    Tname: "Praveen",
+    dno: 1,
+    dname: "Computer",
+    experience: "5 years",
+    salary: 12000,
+    date_of_joining: "2018-06-10"
+  },
+  {
+    Tname: "Rajesh",
+    dno: 2,
+    dname: "IT",
+    experience: "7 years",
+    salary: 15000,
+    date_of_joining: "2017-03-15"
+  },
+  {
+    Tname: "Meena",
+    dno: 3,
+    dname: "E&TC",
+    experience: "10 years",
+    salary: 18000,
+    date_of_joining: "2015-09-20"
+  },
+  {
+    Tname: "Anita",
+    dno: 1,
+    dname: "Computer",
+    experience: "3 years",
+    salary: 9000,
+    date_of_joining: "2020-01-12"
+  },
+  {
+    Tname: "Suresh",
+    dno: 2,
+    dname: "IT",
+    experience: "8 years",
+    salary: 11000,
+    date_of_joining: "2016-12-05"
+  }
+])
+
+
+//students
+db.Students.insertMany([
+  {
+    Sname: "Amit",
+    roll_no: 1,
+    class: "FE"
+  },
+  {
+    Sname: "Rohit",
+    roll_no: 2,
+    class: "SE"
+  },
+  {
+    Sname: "xyz",
+    roll_no: 3,
+    class: "TE"
+  },
+  {
+    Sname: "Sneha",
+    roll_no: 4,
+    class: "BE"
+  }
+])
+
+
+
+
+
+db.Teachers.find()
+db.Teachers.aggregate([
+  { $match: { dname: "Computer" } },
+  { $group: { _id: null, average_salary: { $avg: "$salary" } } }
+])
+db.Teachers.aggregate([
+  { $match: { dname: "E&TC" } },
+  { 
+    $group: { 
+      _id: null,
+      min_salary: { $min: "$salary" },
+      max_salary: { $max: "$salary" }
+    } 
+  }
+])
+db.Teachers.find({
+  dname: { $in: ["Computer", "IT", "E&TC"] },
+  salary: { $gte: 10000 }
+})
+db.Students.find({
+  $or: [
+    { roll_no: 2 },
+    { Sname: "xyz" }
+  ]
+})
+db.Teachers.updateOne(
+  { Tname: "Praveen" },
+  { $set: { experience: "10 years" } },
+  { upsert: true }
+)
+db.Teachers.updateMany(
+  { dname: "IT" },
+  { $set: { dname: "COMP" } }
+)
+db.Teachers.find(
+  {},
+  { Tname: 1, experience: 1, _id: 0 }
+)
+db.Department.save({
+  dno: 5,
+  dname: "Civil"
+})
+db.Teachers.aggregate([
+  { $group: { _id: null, total_salary: { $sum: "$salary" } } }
+])

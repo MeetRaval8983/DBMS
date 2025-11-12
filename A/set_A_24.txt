@@ -1,0 +1,50 @@
+db.createCollection("games")
+db.games.insertMany([
+  {
+    name: "Valorant",
+    gametype: "FPS",
+    rating: 92
+  },
+  {
+    name: "FIFA 24",
+    gametype: "Sports",
+    rating: 88
+  },
+  {
+    name: "God of War",
+    gametype: "Adventure",
+    rating: 96
+  },
+  {
+    name: "Minecraft",
+    gametype: "Sandbox",
+    rating: 93
+  },
+  {
+    name: "PUBG",
+    gametype: "Battle Royale",
+    rating: 89
+  }
+])
+
+db.games.find()
+
+db.games.find().sort({ rating: -1 }).limit(3)
+
+db.games.updateOne(
+  { name: "God of War" },
+  { $set: { achievements: ["Game Master", "Speed Demon"] } }
+)
+
+db.games.updateOne(
+  { name: "Minecraft" },
+  { $set: { achievements: ["Game Master", "Speed Demon"] } }
+)
+
+db.games.find({
+  achievements: { $all: ["Game Master", "Speed Demon"] }
+})
+
+db.games.find({
+  achievements: { $exists: true, $ne: [] }
+})

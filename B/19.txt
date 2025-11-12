@@ -1,0 +1,170 @@
+Problem Statement 19 — Aggregation & Indexing Using MongoDB
+⚙️ Step 1: Create Database and Collection
+use movieDB;
+
+
+Create collection automatically while inserting sample documents 👇
+
+db.Movies_Data.insertMany([
+  { Movie_ID: 1, Movie_Name: "Inception", Director: "Christopher Nolan", Genre: "Sci-Fi", BoxOfficeCollection: 850 },
+  { Movie_ID: 2, Movie_Name: "Interstellar", Director: "Christopher Nolan", Genre: "Sci-Fi", BoxOfficeCollection: 950 },
+  { Movie_ID: 3, Movie_Name: "Dunkirk", Director: "Christopher Nolan", Genre: "War", BoxOfficeCollection: 500 },
+  { Movie_ID: 4, Movie_Name: "Titanic", Director: "James Cameron", Genre: "Romance", BoxOfficeCollection: 2200 },
+  { Movie_ID: 5, Movie_Name: "Avatar", Director: "James Cameron", Genre: "Sci-Fi", BoxOfficeCollection: 2800 },
+  { Movie_ID: 6, Movie_Name: "The Dark Knight", Director: "Christopher Nolan", Genre: "Action", BoxOfficeCollection: 1000 },
+  { Movie_ID: 7, Movie_Name: "Avatar: The Way of Water", Director: "James Cameron", Genre: "Sci-Fi", BoxOfficeCollection: 2300 },
+  { Movie_ID: 8, Movie_Name: "Gladiator", Director: "Ridley Scott", Genre: "Action", BoxOfficeCollection: 460 },
+  { Movie_ID: 9, Movie_Name: "The Martian", Director: "Ridley Scott", Genre: "Sci-Fi", BoxOfficeCollection: 630 },
+  { Movie_ID: 10, Movie_Name: "Alien", Director: "Ridley Scott", Genre: "Horror", BoxOfficeCollection: 400 }
+]);
+
+
+✅ Check inserted data:
+
+db.Movies_Data.find().pretty();
+
+⚙️ Step 2: Aggregation Queries
+🔹 1️⃣ Display how many movies are directed by each Director
+db.Movies_Data.aggregate([
+  {
+    $group: {
+      _id: "$Director",
+      Total_Movies: { $sum: 1 }
+    }
+  }
+]);
+
+
+✅ Output Example:
+
+{ "_id": "Christopher Nolan", "Total_Movies": 3 }
+{ "_id": "James Cameron", "Total_Movies": 3 }
+{ "_id": "Ridley Scott", "Total_Movies": 3 }
+
+
+✅ Explanation:
+
+$group groups documents by Director.
+
+$sum: 1 counts number of movies per director.
+
+🔹 2️⃣ Display Movies with Highest BoxOfficeCollection in Each Genre
+db.Movies_Data.aggregate([
+  {
+    $sort: { BoxOfficeCollection: -1 }
+  },
+  {
+    $group: {
+      _id: "$Genre",
+      Top_Movie: { $first: "$Movie_Name" },
+      Highest_Collection: { $first: "$BoxOfficeCollection" }
+    }
+  }
+]);
+
+
+✅ Output Example:
+
+{ "_id": "Sci-Fi", "Top_Movie": "Avatar", "Highest_Collection": 2800 }
+{ "_id": "Romance", "Top_Movie": "Titanic", "Highest_Collection": 2200 }
+{ "_id": "Action", "Top_Movie": "The Dark Knight", "Highest_Collection": 1000 }
+{ "_id": "War", "Top_Movie": "Dunkirk", "Highest_Collection": 500 }
+{ "_id": "Horror", "Top_Movie": "Alien", "Highest_Collection": 400 }
+
+
+✅ Explanation:
+
+$sort in descending order ensures the top movie appears first.
+
+$first picks the first document (highest collection).
+
+🔹 3️⃣ Display Same (Highest BoxOffice) Movies per Genre — Sorted Ascending
+db.Movies_Data.aggregate([
+  {
+    $sort: { BoxOfficeCollection: 1 }
+  },
+  {
+    $group: {
+      _id: "$Genre",
+      Top_Movie: { $last: "$Movie_Name" },
+      Highest_Collection: { $last: "$BoxOfficeCollection" }
+    }
+  },
+  {
+    $sort: { Highest_Collection: 1 }
+  }
+]);
+
+
+✅ Output Example:
+
+{ "_id": "Horror", "Top_Movie": "Alien", "Highest_Collection": 400 }
+{ "_id": "War", "Top_Movie": "Dunkirk", "Highest_Collection": 500 }
+{ "_id": "Action", "Top_Movie": "The Dark Knight", "Highest_Collection": 1000 }
+{ "_id": "Romance", "Top_Movie": "Titanic", "Highest_Collection": 2200 }
+{ "_id": "Sci-Fi", "Top_Movie": "Avatar", "Highest_Collection": 2800 }
+
+
+✅ Explanation:
+
+$sort: 1 → ascending order.
+
+$last fetches the last (largest) value after ascending sort.
+
+Final $sort arranges output from lowest to highest collection.
+
+⚙️ Step 3: Indexing Operations
+🔹 4️⃣ Create Index on Movie_ID
+db.Movies_Data.createIndex({ Movie_ID: 1 });
+
+
+✅ Output Example:
+
+"Movie_ID_1"
+
+
+✅ Explanation:
+
+Improves query speed on Movie_ID field.
+
+1 indicates ascending order of index.
+
+🔹 5️⃣ Create Index on Movie_Name and Director (Compound Index)
+db.Movies_Data.createIndex({ Movie_Name: 1, Director: 1 });
+
+
+✅ Output Example:
+
+"Movie_Name_1_Director_1"
+
+
+✅ Explanation:
+
+Compound index for searching by both Movie_Name and Director.
+
+🔹 6️⃣ Drop Index on Movie_ID
+db.Movies_Data.dropIndex("Movie_ID_1");
+
+
+✅ Explanation:
+Removes index on Movie_ID.
+
+🔹 7️⃣ Drop Index on Movie_Name and Director
+db.Movies_Data.dropIndex("Movie_Name_1_Director_1");
+
+
+✅ Explanation:
+Removes compound index created earlier.
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is Aggregation in MongoDB?	A process of transforming and grouping documents using stages like $match, $group, $sort, etc.
+What is the use of $group?	To group documents by a specific field and apply aggregate functions like $sum, $avg, $max, etc.
+What does $sum: 1 mean?	It counts the number of documents in each group.
+What is $first and $last used for?	$first takes the first document after sorting, $last takes the last one.
+What is an Index?	A data structure that improves the speed of data retrieval operations on a collection.
+How do you create an Index?	db.collection.createIndex({ field: 1 })
+How do you check existing indexes?	db.collection.getIndexes()
+What is a Compound Index?	An index that includes multiple fields (e.g., Movie_Name + Director).
+Why do we drop indexes?	To free up space or when they are no longer needed.
+Difference between $sort ascending and descending?	1 = Ascending, -1 = Descending.

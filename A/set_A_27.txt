@@ -1,0 +1,34 @@
+use library
+db.createCollection("books")
+//dummy data 
+db.books.insertMany([
+  { title: "MongoDB Basics", pages: 180 },
+  { title: "Learn Python", pages: 220 },
+  { title: "Advanced Java", pages: 320 },
+  { title: "Data Structures", pages: 290 },
+  { title: "HTML & CSS", pages: 140 },
+  { title: "Operating System", pages: 410 },
+  { title: "Computer Networks", pages: 260 },
+  { title: "Math Tricks", pages: 95 }
+])
+
+
+var mapBookSize = function () {
+    if (this.pages < 250) {
+        emit("Small Book", 1);
+    } else {
+        emit("Big Book", 1);
+    }
+};
+
+var reduceBookSize = function (key, values) {
+    return Array.sum(values);
+};
+
+db.books.mapReduce(
+    mapBookSize,
+    reduceBookSize,
+    { out: "book_size_count" }
+)
+
+db.book_size_count.find()

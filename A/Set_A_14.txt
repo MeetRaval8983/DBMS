@@ -1,0 +1,112 @@
+
+CREATE TABLE Stud (
+    Roll INT PRIMARY KEY,
+    Att DECIMAL(5, 2),
+    Status VARCHAR(2)
+);
+
+
+CREATE TABLE Stud (
+    Roll INT PRIMARY KEY,
+    Att DECIMAL(5, 2),
+    Status VARCHAR(2)
+);
+
+INSERT INTO Stud (Roll, Att, Status) VALUES (101, 80.00, 'ND');
+INSERT INTO Stud (Roll, Att, Status) VALUES (102, 70.00, 'ND');
+INSERT INTO Stud (Roll, Att, Status) VALUES (103, 85.00, 'ND');
+INSERT INTO Stud (Roll, Att, Status) VALUES (104, 60.00, 'ND');
+INSERT INTO Stud (Roll, Att, Status) VALUES (105, 90.00, 'ND');
+
+
+DELIMITER $$
+
+CREATE PROCEDURE check_term_status(IN roll_no INT)
+BEGIN
+    DECLARE v_attendance DECIMAL(5,2);
+
+    SELECT Att INTO v_attendance
+    FROM Stud
+    WHERE Roll = roll_no;
+
+    IF v_attendance < 75 THEN
+        UPDATE Stud
+        SET Status = 'D'
+        WHERE Roll = roll_no;
+        SELECT 'Term not granted.' AS message;
+    ELSE
+        UPDATE Stud
+        SET Status = 'ND'
+        WHERE Roll = roll_no;
+        SELECT 'Term granted.' AS message;
+    END IF;
+END$$
+
+DELIMITER ;
+
+
+Call the stored procedure to check the term status for student Roll 101:
+
+CALL check_term_status(101);
+
+--------------------------------------------------------------
+
+question b
+
+-- Create the account_master table
+CREATE TABLE account_master (
+    account_id INT PRIMARY KEY,
+    current_balance DECIMAL(10, 2)
+);
+
+-- Insert some sample data
+INSERT INTO account_master (account_id, current_balance) VALUES (101, 1000.00);
+INSERT INTO account_master (account_id, current_balance) VALUES (102, 500.00);
+INSERT INTO account_master (account_id, current_balance) VALUES (103, 1500.00);
+
+-- Create the account_master table
+CREATE TABLE account_master (
+    account_id INT PRIMARY KEY,
+    current_balance DECIMAL(10, 2)
+);
+
+-- Insert some sample data
+INSERT INTO account_master (account_id, current_balance) VALUES (101, 1000.00);
+INSERT INTO account_master (account_id, current_balance) VALUES (102, 500.00);
+INSERT INTO account_master (account_id, current_balance) VALUES (103, 1500.00);
+
+-- Create the stored procedure for handling withdrawal
+DELIMITER $$
+
+CREATE PROCEDURE handle_withdrawal(IN p_account_id INT, IN p_withdrawal_amount DECIMAL(10, 2))
+BEGIN
+    DECLARE v_account_balance DECIMAL(10, 2);
+
+    -- Retrieve the current balance for the given account
+    SELECT current_balance INTO v_account_balance
+    FROM account_master
+    WHERE account_id = p_account_id;
+
+    -- Check if the withdrawal amount is more than the current balance
+    IF p_withdrawal_amount > v_account_balance THEN
+        -- Raise a custom error (user-defined exception)
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Error: Withdrawal amount exceeds current balance.';
+    ELSE
+        -- If funds are sufficient, update the balance after withdrawal
+        UPDATE account_master
+        SET current_balance = current_balance - p_withdrawal_amount
+        WHERE account_id = p_account_id;
+
+        -- Display a success message
+        SELECT CONCAT('Withdrawal successful. New balance: ', current_balance - p_withdrawal_amount) AS message
+        FROM account_master
+        WHERE account_id = p_account_id;
+    END IF;
+
+END$$
+
+DELIMITER ;
+
+-- Call the procedure to attempt a withdrawal of 1200 from account 101
+CALL handle_withdrawal(101, 120.00);
+

@@ -1,0 +1,166 @@
+Problem Statement 15 — Cursors (PL/SQL)
+⚙️ Step 1: Create and Insert Table Data
+Create Table
+CREATE TABLE Products (
+  Product_id INT PRIMARY KEY,
+  Product_Name VARCHAR(50),
+  Product_Type VARCHAR(30),
+  Price NUMBER(10,2)
+);
+
+Insert Sample Data
+INSERT INTO Products VALUES (1, 'T-Shirt', 'Apparel', 1200);
+INSERT INTO Products VALUES (2, 'Laptop', 'Electronics', 55000);
+INSERT INTO Products VALUES (3, 'Shoes', 'Apparel', 3500);
+INSERT INTO Products VALUES (4, 'Smartwatch', 'Electronics', 8000);
+INSERT INTO Products VALUES (5, 'Jeans', 'Apparel', 2000);
+INSERT INTO Products VALUES (6, 'Microwave', 'Appliance', 9000);
+INSERT INTO Products VALUES (7, 'Jacket', 'Apparel', 6000);
+COMMIT;
+
+
+✅ Verify:
+
+SELECT * FROM Products;
+
+🧩 1️⃣ Parameterized Cursor
+
+Display all products in the given price range and of type ‘Apparel’.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+  v_min_price NUMBER;
+  v_max_price NUMBER;
+  v_pid Products.Product_id%TYPE;
+  v_name Products.Product_Name%TYPE;
+  v_price Products.Price%TYPE;
+
+  CURSOR product_cursor(p_min NUMBER, p_max NUMBER) IS
+    SELECT Product_id, Product_Name, Price
+    FROM Products
+    WHERE Product_Type = 'Apparel'
+      AND Price BETWEEN p_min AND p_max;
+BEGIN
+  -- Take user input
+  v_min_price := &MinPrice;
+  v_max_price := &MaxPrice;
+
+  OPEN product_cursor(v_min_price, v_max_price);
+  LOOP
+    FETCH product_cursor INTO v_pid, v_name, v_price;
+    EXIT WHEN product_cursor%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('ID: ' || v_pid ||
+                         ' | Name: ' || v_name ||
+                         ' | Price: ' || v_price);
+  END LOOP;
+  CLOSE product_cursor;
+END;
+/
+
+🔸 Example Input / Output
+Enter value for MinPrice: 1000
+Enter value for MaxPrice: 4000
+
+
+✅ Output Example:
+
+ID: 1 | Name: T-Shirt | Price: 1200
+ID: 3 | Name: Shoes | Price: 3500
+ID: 5 | Name: Jeans | Price: 2000
+
+
+✅ Explanation:
+
+Cursor takes price range parameters.
+
+Filters only Product_Type = 'Apparel'.
+
+Displays matching rows.
+
+🧩 2️⃣ Explicit Cursor
+
+Display all products with Price greater than 5000.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+DECLARE
+  v_pid Products.Product_id%TYPE;
+  v_name Products.Product_Name%TYPE;
+  v_type Products.Product_Type%TYPE;
+  v_price Products.Price%TYPE;
+
+  CURSOR high_price_cursor IS
+    SELECT Product_id, Product_Name, Product_Type, Price
+    FROM Products
+    WHERE Price > 5000;
+BEGIN
+  OPEN high_price_cursor;
+  LOOP
+    FETCH high_price_cursor INTO v_pid, v_name, v_type, v_price;
+    EXIT WHEN high_price_cursor%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE('ID: ' || v_pid ||
+                         ' | Name: ' || v_name ||
+                         ' | Type: ' || v_type ||
+                         ' | Price: ' || v_price);
+  END LOOP;
+  CLOSE high_price_cursor;
+END;
+/
+
+
+✅ Output Example:
+
+ID: 2 | Name: Laptop | Type: Electronics | Price: 55000
+ID: 4 | Name: Smartwatch | Type: Electronics | Price: 8000
+ID: 6 | Name: Microwave | Type: Appliance | Price: 9000
+ID: 7 | Name: Jacket | Type: Apparel | Price: 6000
+
+
+✅ Explanation:
+
+Manually declared, opened, fetched, and closed.
+
+Displays rows where Price > 5000.
+
+🧩 3️⃣ Implicit Cursor
+
+Display number of records affected after incrementing all product prices by 1000.
+
+🔸 Code:
+SET SERVEROUTPUT ON;
+
+BEGIN
+  UPDATE Products
+  SET Price = Price + 1000;
+
+  DBMS_OUTPUT.PUT_LINE('Total Products Updated: ' || SQL%ROWCOUNT);
+END;
+/
+
+
+✅ Output Example:
+
+Total Products Updated: 7
+
+
+✅ Explanation:
+
+Implicit cursor SQL automatically created for every DML operation.
+
+SQL%ROWCOUNT → Number of affected rows.
+
+🧠 ORAL (VIVA) QUESTIONS AND SHORT ANSWERS
+Question	Answer (Short & Confident)
+What is a Cursor?	A pointer to process query results row-by-row in PL/SQL.
+What are the types of Cursors?	Implicit and Explicit.
+What is a Parameterized Cursor?	A cursor that accepts arguments (parameters) when opened.
+What is an Explicit Cursor?	User-defined cursor declared and controlled with OPEN–FETCH–CLOSE.
+What is an Implicit Cursor?	Created automatically by PL/SQL for SELECT INTO, UPDATE, DELETE, etc.
+What does %NOTFOUND do?	Returns TRUE when no more rows are left to fetch.
+What is %ROWCOUNT?	Returns the number of rows affected by the last DML operation.
+What is %FOUND?	Returns TRUE if the last FETCH returned a row.
+What is the advantage of Cursors?	To process multiple rows one at a time in a controlled way.
+Can we update or delete rows inside a cursor?	Yes, by using FOR UPDATE clause in the cursor declaration.

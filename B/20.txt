@@ -1,0 +1,173 @@
+Problem Statement 20 — MySQL Database Connectivity with PHP
+⚙️ Step 1: Setup (Linux or Windows)
+🔸 If using XAMPP (Windows):
+
+Start Apache and MySQL from XAMPP Control Panel.
+
+Place your PHP file in:
+
+C:\xampp\htdocs\DBMS\
+
+
+Access in browser as:
+
+http://localhost/DBMS/db_connect.php
+
+🔸 If using Linux (LAMP Stack):
+
+Start Apache and MySQL:
+
+sudo service apache2 start
+sudo service mysql start
+
+
+Save PHP file in:
+
+/var/www/html/db_connect.php
+
+
+Access in browser:
+
+http://localhost/db_connect.php
+
+⚙️ Step 2: Create MySQL Database and Table
+Open MySQL:
+mysql -u root -p
+
+Create Database and Table:
+CREATE DATABASE CollegeDB;
+USE CollegeDB;
+
+CREATE TABLE Student (
+  Roll_No INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Class VARCHAR(20),
+  Marks INT
+);
+
+INSERT INTO Student VALUES
+(101, 'Meet Raval', 'TE', 89),
+(102, 'Riya Patel', 'SE', 78),
+(103, 'Karan Desai', 'BE', 90);
+
+⚙️ Step 3: PHP Program — MySQL Connectivity
+
+📄 File name: db_connect.php
+
+<?php
+// Step 1: Database connection variables
+$servername = "localhost";
+$username = "root";
+$password = "";
+$database = "CollegeDB";
+
+// Step 2: Create connection using MySQLi
+$conn = new mysqli($servername, $username, $password, $database);
+
+// Step 3: Check connection
+if ($conn->connect_error) {
+    die("❌ Connection failed: " . $conn->connect_error);
+} else {
+    echo "✅ Connected to MySQL Database successfully!<br><br>";
+}
+
+// Step 4: Retrieve records from Student table
+$sql = "SELECT * FROM Student";
+$result = $conn->query($sql);
+
+// Step 5: Display data
+if ($result->num_rows > 0) {
+    echo "<h3>📜 Student Records:</h3>";
+    echo "<table border='1' cellpadding='5' cellspacing='0'>";
+    echo "<tr><th>Roll_No</th><th>Name</th><th>Class</th><th>Marks</th></tr>";
+
+    while($row = $result->fetch_assoc()) {
+        echo "<tr><td>".$row["Roll_No"]."</td><td>".$row["Name"]."</td><td>".$row["Class"]."</td><td>".$row["Marks"]."</td></tr>";
+    }
+    echo "</table>";
+} else {
+    echo "No records found.";
+}
+
+// Step 6: Close connection
+$conn->close();
+?>
+
+⚙️ Step 4: Output (Browser View)
+
+Open:
+
+http://localhost/DBMS/db_connect.php
+
+
+✅ Expected Output:
+
+✅ Connected to MySQL Database successfully!
+
+📜 Student Records:
++----------+-------------+-------+--------+
+| Roll_No  | Name        | Class | Marks  |
++----------+-------------+-------+--------+
+| 101      | Meet Raval  | TE    | 89     |
+| 102      | Riya Patel  | SE    | 78     |
+| 103      | Karan Desai | BE    | 90     |
++----------+-------------+-------+--------+
+
+⚙️ Step 5: PHP with Insert Example (optional demo)
+
+If you want to insert a record using PHP:
+
+$sql = "INSERT INTO Student (Roll_No, Name, Class, Marks)
+        VALUES (104, 'Aarav Shah', 'TE', 85)";
+
+if ($conn->query($sql) === TRUE) {
+    echo "✅ New record inserted successfully!<br>";
+} else {
+    echo "❌ Error: " . $sql . "<br>" . $conn->error;
+}
+
+🧠 ORAL (VIVA) QUESTIONS AND ANSWERS
+Question	Answer (Short & Confident)
+What is PHP?	PHP is a server-side scripting language used for web development.
+What is MySQL?	MySQL is an open-source relational database management system.
+How do we connect PHP with MySQL?	Using mysqli or PDO library.
+What is mysqli?	“MySQL Improved” extension used for database connection and queries in PHP.
+What are the parameters in mysqli()?	Hostname, Username, Password, Database name.
+What function checks if connection is successful?	$conn->connect_error
+How to execute SQL queries in PHP?	$conn->query($sql);
+How to fetch records?	$result->fetch_assoc()
+What is the default MySQL username and password in XAMPP?	Username: root, Password: (blank)
+How to close MySQL connection?	$conn->close();
+⚡ Bonus — Alternate Using PDO (For Advanced Students)
+<?php
+try {
+    $conn = new PDO("mysql:host=localhost;dbname=CollegeDB", "root", "");
+    $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    echo "✅ Connected successfully!<br><br>";
+
+    $stmt = $conn->query("SELECT * FROM Student");
+    echo "<h3>Student Records:</h3>";
+
+    while ($row = $stmt->fetch()) {
+        echo $row['Roll_No']." - ".$row['Name']." - ".$row['Class']." - ".$row['Marks']."<br>";
+    }
+} catch(PDOException $e) {
+    echo "❌ Connection failed: " . $e->getMessage();
+}
+?>
+
+
+✅ Explanation:
+
+PDO (PHP Data Objects) supports multiple databases, not just MySQL.
+
+It’s safer and recommended for larger web apps.
+
+✅ Quick Summary Table
+Task	Code / Command	Purpose
+Create connection	$conn = new mysqli("localhost", "root", "", "CollegeDB");	Connects PHP to MySQL
+Check connection	if ($conn->connect_error)	Error handling
+Execute query	$conn->query($sql);	Runs SQL commands
+Fetch data	$row = $result->fetch_assoc();	Gets query results
+Close connection	$conn->close();	Frees connection
+Display records	Use HTML <table>	Output formatting
