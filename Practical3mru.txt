@@ -1,0 +1,109 @@
+
+-- 1) Create and use database
+
+CREATE DATABASE IF NOT EXISTS hotel;
+
+use database
+
+USE hotel;
+
+create table:
+
+CREATE TABLE Hotel ( HotelNo INT PRIMARY KEY, Name VARCHAR(100) NOT NULL, City VARCHAR(50) NOT NULL) ENGINE=InnoDB;
+
+CREATE TABLE Room (RoomNo INT NOT NULL,HotelNo INT NOT NULL, Type VARCHAR(30),Price DECIMAL(10,2), PRIMARY KEY (HotelNo, RoomNo),FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo)) ENGINE=InnoDB;
+
+CREATE TABLE Guest (GuestNo INT PRIMARY KEY, GuestName VARCHAR(100), GuestAddress VARCHAR(150)) ENGINE=InnoDB;
+
+CREATE TABLE Booking ( HotelNo INT NOT NULL,GuestNo INT NOT NULL,DateFrom DATE NOT NULL,DateTo DATE NOT NULL,RoomNo INT NOT NULL,PRIMARY KEY (HotelNo, GuestNo, DateFrom), FOREIGN KEY (HotelNo) REFERENCES Hotel(HotelNo),FOREIGN KEY (GuestNo) REFERENCES Guest(GuestNo)) ENGINE=InnoDB;
+
+data :
+
+INSERT INTO Hotel (HotelNo, Name, City) VALUES(1, 'Grosvenor Hotel', 'London'),(2, 'Riverview Hotel', 'Manchester'),(3, 'Seaside Hotel', 'Brighton'),(4, 'City Plaza', 'London'),(5, 'Country Inn', 'Bath');
+
+Rooms: RoomNo, HotelNo, Type, Price:
+
+
+INSERT INTO Room (RoomNo, HotelNo, Type, Price) VALUES(101, 1, 'Single', 30.00),(102, 1, 'Double', 60.00),(103, 1, 'Family', 80.00),  (201, 2, 'Single', 25.00),(202, 2, 'Double', 50.00),(301, 3, 'Double', 55.00),(302, 3, 'Family', 90.00),(401, 4, 'Single', 40.00),(402, 4, 'Double', 70.00),(501, 5, 'Double', 45.00);
+
+INSERT INTO Guest (GuestNo, GuestName, GuestAddress) VALUES(1, 'Alice Brown', '12 High St, London'),(2, 'Bob Carter', '45 West Rd, Manchester'),(3, 'Cathy Doe', '8 Sea Lane, Brighton'),(4, 'David Evans', '99 Park Ave, London');
+
+
+INSERT INTO Booking (HotelNo, GuestNo, DateFrom, DateTo, RoomNo) VALUES(1, 1, '2025-11-10', '2025-11-15', 102),  (1, 2, '2025-01-05', '2025-01-10', 101),  (3, 3, '2025-11-11', '2025-11-13', 301),  (4, 4, '2025-12-01', '2025-12-05', 401);  
+
+COMMIT;
+
+q1:
+
+SELECT * FROM Hotel;
+
+q2:
+
+SELECT COUNT(*) AS TotalHotels FROM Hotel;
+
+q3:
+
+SELECT Type, Price FROM Room WHERE HotelNo = (SELECT HotelNo FROM Hotel WHERE Name = 'Grosvenor Hotel');
+
+q4:
+
+SELECT H.HotelNo, H.Name AS HotelName, COUNT(R.RoomNo) AS TotalRooms FROM Hotel H LEFT JOIN Room R ON H.HotelNo = R.HotelNo GROUP BY H.HotelNo, H.Name;
+
+q5:
+
+UPDATE Room SET Price = ROUND(Price * 1.05, 2);
+
+-- Show rooms after the update (to verify)
+
+SELECT * FROM Room ORDER BY HotelNo, RoomNo;
+
+q6:
+
+SELECT * FROM Hotel WHERE City = 'London';
+
+q7:
+
+-- 7. What is the average price of a room?
+
+SELECT ROUND(AVG(Price), 2) AS AvgPrice FROM Room;
+
+q8:
+
+8. List all guests currently staying at the Grosvenor Hotel.
+-- (Use '2025-11-12' as the exam's current date)
+
+SELECT DISTINCT G.GuestNo, G.GuestName, G.GuestAddress, B.DateFrom, B.DateTo, B.RoomNo FROM Guest G JOIN Booking B ON G.GuestNo = B.GuestNo JOIN Hotel H ON B.HotelNo = H.HotelNo WHERE H.Name = 'Grosvenor Hotel' AND B.DateFrom <= '2025-11-12'AND B.DateTo   >= '2025-11-12';
+
+q9:
+
+9. List the number of rooms in each hotel in London.
+
+SELECT H.HotelNo, H.Name, COUNT(R.RoomNo) AS RoomsInHotel FROM Hotel H JOIN Room R ON H.HotelNo = R.HotelNo WHERE H.City = 'London' GROUP BY H.HotelNo, H.Name;
+
+q10:
+
+ 10. Create one view on above database and query it.
+
+CREATE OR REPLACE VIEW HotelRoomView AS SELECT H.HotelNo, H.Name AS HotelName, H.City, R.RoomNo, R.Type, R.Price
+FROM Hotel H JOIN Room R ON H.HotelNo = R.HotelNo;
+
+SELECT * FROM HotelRoomView ORDER BY HotelNo, RoomNo;
+
+Show view definition (MySQL)
+
+SELECT VIEW_DEFINITION
+FROM INFORMATION_SCHEMA.VIEWS
+WHERE TABLE_SCHEMA = DATABASE()
+  AND TABLE_NAME = 'HotelRoomView';
+
+
+
+
+
+
+
+
+
+
+
+
